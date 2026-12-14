@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>(function(){var d=document.documentElement;
+var t=new URLSearchParams(location.search).get("tema");
+d.dataset.tema=(t==="escuro")?"escuro":"claro";d.className+=" js";})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Luthiano · Versões para apresentação</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .capa{padding-top:calc(var(--topo) + clamp(26px,5vw,48px));padding-bottom:clamp(20px,4vw,34px)}
+  .capa h1{font-size:clamp(30px,7vw,48px);margin:0 0 .3em}
+  .capa p{font-size:15px;color:var(--creme-2);max-width:56ch;margin:0}
+  .versoes{padding-bottom:clamp(50px,9vw,90px)}
+  .bloco{border-top:1px solid var(--linha);padding:clamp(20px,4vw,32px) 0}
+  @media(min-width:900px){
+    .versoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,34px)}
+    .bloco{display:flex;flex-direction:column}
+    .bloco:last-child{grid-column:1/-1}
+    .links{margin-top:auto}
+  }
+  .bloco h2{font-size:clamp(20px,4.6vw,27px);margin:0 0 .25em}
+  .bloco p{font-size:14px;color:var(--mudo);margin:0 0 16px;max-width:60ch}
+  .links{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0;list-style:none}
+  .nota-topo{background:var(--carvao);border:1px solid var(--linha);border-radius:var(--r);
+    padding:14px 16px;font-size:13px;color:var(--creme-2);margin-top:20px;line-height:1.55}
+  .nota-topo b{color:var(--creme)}
+</style>
+</head>
+<body>
+
+<header class="cabeca">
+  <div class="cabeca__in">
+    <a class="marca" href="apresentacao.html" aria-label="Luthiano">
+      <img class="logo-branco" src="assets/logo-luthiano.png" alt="Luthiano">
+      <img class="logo-tinta" src="assets/logo-luthiano-ink.png" alt="" aria-hidden="true">
+    </a>
+    <a class="zap" id="abrirSite" href="index.html">Abrir o site</a>
+  </div>
+</header>
+
+<main>
+  <section class="capa faixa">
+    <h1>Versões para <span class="it">apresentação.</span></h1>
+    <p>Três caminhos para a página inicial e as telas de produto, cada um nos dois temas.
+       O tema claro é o padrão; o escuro abre pela mesma URL com <code>?tema=escuro</code>.</p>
+    <p class="nota-topo"><b>Demo estática.</b> Sem carrinho, sem pagamento e sem área administrativa.
+       Toda compra vira uma conversa no WhatsApp com o instrumento e o preço já escritos.
+       As 34 peças, preços e fichas são as do catálogo 2026; três estão marcadas como vendidas
+       só para mostrar como o acervo gira.</p>
+  </section>
+
+  <section class="versoes faixa">
+    <div class="bloco">
+      <h2>A · Página inicial atual</h2>
+      <p>Hero direto com a marca, uma chamada só, faixa de confiança e a vitrine completa logo abaixo da dobra.</p>
+      <ul class="links">
+        <li><a class="btn btn--amb" href="index.html">Abrir no claro</a></li>
+        <li><a class="btn btn--linha" href="index.html?tema=escuro">Abrir no escuro</a></li>
+      </ul>
+    </div>
+
+    <div class="bloco">
+      <h2>B · Destaques em movimento</h2>
+      <p>O hero vira um rodízio lento com quatro peças reais do acervo — foto grande, preço e acesso direto à peça. Pausa ao tocar, arrasta no celular.</p>
+      <ul class="links">
+        <li><a class="btn btn--amb" href="home-b.html">Abrir no claro</a></li>
+        <li><a class="btn btn--linha" href="home-b.html?tema=escuro">Abrir no escuro</a></li>
+      </ul>
+    </div>
+
+    <div class="bloco">
+      <h2>C · Marca primeiro</h2>
+      <p>A marca Luthiano ocupa o alto da página, com uma peça em destaque sobreposta, e uma faixa "Chegaram agora" que rola para o lado antes da vitrine.</p>
+      <ul class="links">
+        <li><a class="btn btn--amb" href="home-c.html">Abrir no claro</a></li>
+        <li><a class="btn btn--linha" href="home-c.html?tema=escuro">Abrir no escuro</a></li>
+      </ul>
+    </div>
+
+    <div class="bloco">
+      <h2>Página de produto</h2>
+      <p>A mesma tela nos dois estados: uma peça à venda e uma que já saiu do acervo.</p>
+      <ul class="links">
+        <li><a class="btn btn--amb" href="produto.html?id=fender-stratocaster-american-special">Disponível · claro</a></li>
+        <li><a class="btn btn--linha" href="produto.html?id=fender-stratocaster-american-special&amp;tema=escuro">Disponível · escuro</a></li>
+        <li><a class="btn btn--amb" href="produto.html?id=ledur-escaravelho">Vendido · claro</a></li>
+        <li><a class="btn btn--linha" href="produto.html?id=ledur-escaravelho&amp;tema=escuro">Vendido · escuro</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="faixa rodape__in">
+    <div>
+      <img class="logo-branco" src="assets/logo-luthiano.png" alt="Luthiano">
+      <img class="logo-tinta" src="assets/logo-luthiano-ink.png" alt="" aria-hidden="true">
+      <p>Oficina de luthieria.<br>Instrumentos escolhidos a dedo.</p>
+    </div>
+    <div>
+      <h3>Onde estamos</h3>
+      <p>Rua São Remo, 509 — Vilas Boas<br>Campo Grande/MS · CEP 79051-230</p>
+    </div>
+    <div>
+      <h3>Falar com a gente</h3>
+      <p>WhatsApp (67) 98138-0428</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  /* esta página não carrega dados.js; propaga o tema por conta própria */
+  if(document.documentElement.dataset.tema !== "escuro") return;
+  document.querySelectorAll('.cabeca a[href], .rodape a[href]').forEach(a => {
+    const h = a.getAttribute("href");
+    if(!h || /^(https?:|#|mailto:|tel:)/.test(h) || h.indexOf("tema=") >= 0) return;
+    const [base, hash] = h.split("#");
+    a.setAttribute("href", base + (base.indexOf("?") >= 0 ? "&" : "?") + "tema=escuro" + (hash ? "#" + hash : ""));
+  });
+})();
+</script>
+</body>
+</html>

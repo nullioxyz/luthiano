@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.className+=" js"</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luthiano · Acervo 2026 — Conceito B: Palco</title>
+<style>
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/eb-garamond-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/eb-garamond-italic-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@property --r{syntax:'<percentage>';inherits:true;initial-value:0%}
+
+/* ===== Mundo: o palco ===== */
+:root{
+  --breu:#070504; --breu-2:#0C0907;
+  --ambar:#C8783C; --ambar-claro:#E2A06A; --luz:#E8B079;
+  --creme:#F0E7DA; --creme-2:#B8ADA1; --mudo:#968A7C;
+  --fio:rgba(240,231,218,.12); --fio-2:rgba(240,231,218,.24);
+  --serif:"EB Garamond",Georgia,serif;
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --folga:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--breu);color:var(--creme-2);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:url("../assets/grao.jpg") repeat;background-size:300px auto;opacity:.05;mix-blend-mode:soft-light}
+::selection{background:var(--luz);color:#0B0806}
+:focus-visible{outline:2px solid var(--luz);outline-offset:4px}
+
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
+  letter-spacing:-.015em;line-height:1.02;margin:0;text-wrap:balance}
+em,.it{font-style:italic;color:var(--luz)}
+.rotulo{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--ambar);margin:0}
+.rotulo--mudo{color:var(--mudo)}
+.categorias{display:flex;flex-wrap:wrap;align-items:center;gap:2px 15px;margin:0}
+.categorias a{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);text-decoration:none;position:relative;padding:5px 0;transition:color .3s ease}
+.categorias a:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;translate:0 -50%}
+.categorias a:hover{color:var(--luz)}
+.faixa{max-width:1280px;margin:0 auto;padding:0 var(--folga)}
+
+.topo{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:20px var(--folga)}
+.topo img{height:30px;width:auto;display:block}
+
+/* ===== HERO: o instrumento sai do breu ===== */
+.hero{position:relative;min-height:min(102svh,880px);display:flex;align-items:flex-end;overflow:hidden;
+  --mx:50%;--my:42%;--r:0%}
+.hero__palco{position:absolute;inset:0;z-index:0}
+.hero__palco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.hero__palco .sombra{filter:brightness(.34) saturate(.55) contrast(1.05)}
+.hero__palco .acesa{
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.86) 42%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.86) 42%,transparent 100%);
+  transition:--r .85s cubic-bezier(.16,1,.3,1)}
+.hero:hover{--r:58%}
+.hero__veu{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(7,5,4,.68) 0%,transparent 30%,rgba(7,5,4,.62) 66%,var(--breu) 96%)}
+.hero__corpo{position:relative;z-index:2;width:100%;padding-bottom:clamp(32px,7vw,78px)}
+.hero h1{font-size:clamp(48px,13.5vw,124px);margin:.16em 0 .3em}
+.hero h1 em{display:block}
+.hero .lead{max-width:44ch;font-size:clamp(14.5px,3.4vw,17px);color:var(--creme-2);margin:0}
+.dica{display:flex;align-items:center;gap:10px;margin-top:clamp(26px,5vw,40px);
+  font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mudo)}
+.dica span{display:block;width:clamp(30px,8vw,64px);height:1px;background:var(--fio-2)}
+
+/* ===== PALCO: cada peça sob a sua luz ===== */
+.galeria{padding:clamp(60px,11vw,132px) 0 0}
+.galeria__cab{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+  padding-bottom:clamp(30px,6vw,52px)}
+.galeria__cab h2{font-size:clamp(28px,6.6vw,46px)}
+
+.slot{position:relative;display:grid;gap:clamp(18px,4vw,46px);
+  grid-template-columns:1fr;align-items:center;
+  padding:clamp(34px,7vw,74px) 0;border-top:1px solid var(--fio);
+  --mx:50%;--my:50%;--r:0%}
+@media(min-width:880px){
+  .slot{grid-template-columns:1.1fr .9fr}
+  .slot--espelho .slot__luz{order:2}
+}
+.slot__luz{position:relative;aspect-ratio:4/3.4;overflow:hidden;background:#050403}
+.slot__luz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block}
+.slot__luz .sombra{filter:brightness(.4) saturate(.5) contrast(1.04)}
+.slot__luz .acesa{
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.84) 44%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.84) 44%,transparent 100%);
+  transition:--r .85s cubic-bezier(.16,1,.3,1)}
+.slot:hover,.slot.esta-no-centro{--r:62%}
+
+/* numeral grande = posição real no acervo */
+.numeral{position:absolute;z-index:3;right:clamp(10px,2vw,20px);bottom:clamp(-4px,0vw,4px);
+  font-family:var(--serif);font-size:clamp(74px,19vw,168px);line-height:.78;
+  color:var(--creme);opacity:.9;font-variant-numeric:tabular-nums;pointer-events:none;
+  text-shadow:0 6px 34px rgba(0,0,0,.9)}
+.numeral small{font-size:.26em;color:var(--mudo);letter-spacing:.04em;display:block;text-align:right;
+  margin-top:.2em;text-shadow:none}
+
+.slot__ficha h3{font-size:clamp(30px,7.4vw,50px);margin:.26em 0 .1em}
+.slot__ficha .sub{font-family:var(--serif);font-style:italic;font-size:clamp(18px,4.4vw,24px);
+  color:var(--luz);margin:0 0 .66em}
+.slot__ficha .desc{font-size:14.5px;color:var(--creme-2);max-width:48ch;margin:0 0 20px;line-height:1.6}
+.selos{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.selo{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--luz);border:1px solid rgba(232,176,121,.42);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.valor{font-family:var(--serif);font-size:clamp(34px,8.4vw,52px);color:var(--creme);line-height:1;
+  display:flex;align-items:baseline;gap:6px;margin:0;font-variant-numeric:tabular-nums}
+.valor sup{font-size:.4em;color:var(--ambar);position:relative;top:-.08em}
+.parcela{font-size:12.5px;color:var(--mudo);margin:8px 0 0}
+.parcela b{color:var(--creme-2);font-weight:500}
+
+/* --- VENDIDO: a luz não acende --- */
+.slot--vendido .slot__luz .sombra{filter:brightness(.26) saturate(.18) contrast(1.02)}
+.slot--vendido .slot__luz .acesa{filter:grayscale(1) brightness(.6)}
+.slot--vendido:hover,.slot--vendido.esta-no-centro{--r:34%}
+.slot--vendido .numeral{color:transparent;-webkit-text-stroke:1px rgba(240,231,218,.42);
+  text-shadow:none;opacity:1}
+.slot--vendido h3{color:var(--mudo)}
+.slot--vendido .sub{color:var(--mudo)}
+.slot--vendido .valor{color:var(--mudo);text-decoration:line-through;
+  text-decoration-color:rgba(240,231,218,.35);text-decoration-thickness:1px}
+.slot--vendido .valor sup{color:var(--mudo)}
+.estado{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--creme-2);border:1px solid var(--fio-2);
+  padding:7px 14px;border-radius:999px;margin:0 0 16px}
+.estado i{width:6px;height:6px;border-radius:50%;background:var(--mudo);flex:none}
+.estado--livre{color:var(--luz);border-color:rgba(232,176,121,.45)}
+.estado--livre i{background:var(--luz)}
+
+/* ===== Botões ===== */
+.acoes{display:flex;flex-direction:column;gap:9px;margin-top:20px}
+@media(min-width:480px){.acoes--lado{flex-direction:row}.acoes--lado>*{flex:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  padding:15px 22px;border-radius:999px;text-decoration:none;cursor:pointer;border:1px solid transparent;
+  transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease;
+  min-height:50px;text-align:center}
+.btn--primario{background:var(--luz);color:#0B0806;box-shadow:0 12px 34px -16px rgba(232,176,121,.95)}
+.btn--primario:hover{background:#F2C79A}
+.btn--fantasma{border-color:var(--fio-2);color:var(--creme)}
+.btn--fantasma:hover{border-color:var(--luz);color:var(--luz)}
+
+/* ===== DETALHE ===== */
+.detalhe{position:relative;padding:clamp(60px,11vw,124px) 0 clamp(60px,10vw,120px);
+  border-top:1px solid var(--fio);--mx:50%;--my:46%;--r:0%}
+.det{display:grid;gap:clamp(26px,5vw,56px);grid-template-columns:1fr}
+@media(min-width:960px){.det{grid-template-columns:1fr .92fr;align-items:start}
+  .det__midia{position:sticky;top:30px}}
+.det__luz{position:relative;aspect-ratio:3/3.7;overflow:hidden;background:#050403}
+.det__luz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.det__luz .sombra{filter:brightness(.42) saturate(.55)}
+.det__luz .acesa{
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.85) 44%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.85) 44%,transparent 100%);
+  transition:--r .85s cubic-bezier(.16,1,.3,1)}
+.detalhe:hover{--r:60%}
+.det__inset{position:absolute;right:14px;bottom:14px;width:32%;max-width:170px;aspect-ratio:1/1.08;
+  overflow:hidden;border:1px solid rgba(240,231,218,.26);box-shadow:0 18px 44px -16px rgba(0,0,0,.95)}
+.det__inset img{position:static;width:100%;height:100%;object-fit:cover}
+.det h2{font-size:clamp(36px,9vw,62px);margin:.2em 0 .08em}
+.det .sub{font-family:var(--serif);font-style:italic;font-size:clamp(20px,4.8vw,27px);color:var(--luz);margin:0 0 .7em}
+.det .desc{font-size:15px;color:var(--creme-2);max-width:54ch;margin:0 0 26px;line-height:1.62}
+.ficha{margin:0 0 28px;padding-top:6px;border-top:1px solid var(--fio-2)}
+.ficha dl{display:grid;grid-template-columns:1fr;margin:0}
+@media(min-width:560px){.ficha dl{grid-template-columns:1fr 1fr;column-gap:42px}}
+.ficha .par{padding:13px 0;border-bottom:1px solid var(--fio)}
+.ficha dt{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ambar);margin:0 0 4px}
+.ficha dd{margin:0;font-size:14px;color:var(--creme);line-height:1.45}
+.preco-bloco{border-top:1px solid var(--fio-2);padding-top:26px}
+.preco-bloco .valor{font-size:clamp(46px,13vw,74px)}
+.nota{font-size:12.5px;color:var(--mudo);margin:16px 0 0;line-height:1.5}
+
+/* ===== revelação lenta ===== */
+html:not(.js) .rv{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(34px);
+  transition:opacity 1.25s cubic-bezier(.16,1,.3,1),transform 1.25s cubic-bezier(.16,1,.3,1)}
+.rv.is-in{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+  .hero,.slot,.detalhe{--r:62%}
+}
+/* sem cursor: a luz acende sozinha, nada fica ilegível */
+@media(hover:none){
+  .hero,.detalhe{--r:60%}
+  .slot{--r:58%}
+  .dica{display:none}  /* sem cursor pra passar: a peça já acende sozinha */
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <img src="../assets/logo-luthiano.png" alt="Luthiano">
+  <p class="rotulo rotulo--mudo">Acervo 2026</p>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" data-luz>
+  <div class="hero__palco">
+    <img class="sombra" src="../assets/fotos/strinberg-sgs210t-thinline.jpg" alt="">
+    <img class="acesa" src="../assets/fotos/strinberg-sgs210t-thinline.jpg"
+         alt="Guitarra Strinberg SGS210T Thinline Vintage Sunburst sob luz quente">
+  </div>
+  <div class="hero__veu"></div>
+  <div class="hero__corpo faixa">
+    <nav class="categorias" aria-label="Categorias do acervo"><a href="#">Guitarras</a><a href="#">Baixos</a><a href="#">Violões</a><a href="#">Amps</a><a href="#">Pedais</a></nav>
+    <h1>Instrumentos<br>escolhidos <em>a dedo.</em></h1>
+    <p class="lead">Cada peça deste acervo passou pela bancada do Luthiano: conferida, regulada e pronta pra tocar.</p>
+    <p class="dica"><span></span> Passe o cursor — a peça acende</p>
+  </div>
+</section>
+
+<!-- ===== GALERIA ===== -->
+<section class="galeria faixa">
+  <div class="galeria__cab rv">
+    <h2>No acervo <em>agora.</em></h2>
+    <p class="rotulo rotulo--mudo">34 peças · 5 categorias</p>
+  </div>
+
+  <!-- DISPONÍVEL -->
+  <article class="slot rv" data-luz>
+    <div class="slot__luz">
+      <img class="sombra" src="../assets/fotos/ibanez-gb10em-george-benson.jpg" alt="">
+      <img class="acesa" src="../assets/fotos/ibanez-gb10em-george-benson.jpg"
+           alt="Semiacústica Ibanez GB10EM George Benson, Jet Blue Burst">
+      <p class="numeral">07<small>/ 34</small></p>
+    </div>
+    <div class="slot__ficha">
+      <p class="estado estado--livre"><i></i> Disponível</p>
+      <p class="rotulo">Semiacústica · Ibanez</p>
+      <h3>GB10EM George Benson</h3>
+      <p class="sub">Jet Blue Burst</p>
+      <p class="desc">A semiacústica compacta da assinatura George Benson: corpo hollow com tampo de spruce, pra jazz com ar, calor e definição.</p>
+      <div class="selos"><span class="selo">Nova</span><span class="selo">Com case</span></div>
+      <p class="valor"><sup>R$</sup>9.000</p>
+      <p class="parcela">ou <b>10x de R$ 900</b> sem juros</p>
+      <div class="acoes">
+        <a class="btn btn--primario" data-wa="Ibanez GB10EM George Benson" href="#">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Quero comprar agora
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- VENDIDO -->
+  <article class="slot slot--espelho slot--vendido rv" data-luz>
+    <div class="slot__luz">
+      <img class="sombra" src="../assets/fotos/ledur-escaravelho.jpg" alt="">
+      <img class="acesa" src="../assets/fotos/ledur-escaravelho.jpg"
+           alt="Baixo Ledur Escaravelho de 5 cordas, artesanal — já vendido">
+      <p class="numeral">14<small>/ 34</small></p>
+    </div>
+    <div class="slot__ficha">
+      <p class="estado"><i></i> Vendido · saiu do acervo</p>
+      <p class="rotulo rotulo--mudo">Baixo 5 cordas · Ledur</p>
+      <h3>Escaravelho</h3>
+      <p class="sub">Artesanal · raro</p>
+      <p class="desc">Luthieria artesanal brasileira em madeiras nacionais: cedro, imbuia e marfim, com Seymour Duncan e circuito Ledur.</p>
+      <div class="selos"><span class="selo" style="color:var(--mudo);border-color:var(--fio-2)">Peça rara</span></div>
+      <p class="valor"><sup>R$</sup>4.500</p>
+      <p class="parcela">Peça única — quando sai, sai.</p>
+      <div class="acoes">
+        <a class="btn btn--fantasma" data-wa-parecida="Ledur Escaravelho" href="#">Procuro uma parecida</a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ===== DETALHE ===== -->
+<section class="detalhe faixa" data-luz>
+  <div class="det">
+    <div class="det__midia rv">
+      <div class="det__luz">
+        <img class="sombra" src="../assets/fotos/fender-stratocaster-american-special.jpg" alt="">
+        <img class="acesa" src="../assets/fotos/fender-stratocaster-american-special.jpg"
+             alt="Fender Stratocaster American Special sob luz quente">
+        <div class="det__inset">
+          <img src="../assets/detalhes/fender-stratocaster-american-special.jpg" alt="Headstock da Stratocaster American Special">
+        </div>
+      </div>
+    </div>
+    <div class="det__texto rv">
+      <p class="estado estado--livre"><i></i> Disponível</p>
+      <p class="rotulo">Guitarra · Fender</p>
+      <h2>Stratocaster American Special</h2>
+      <p class="sub">Made in USA · 2012</p>
+      <p class="desc">Strato americana de Corona com os Fat&nbsp;'50s da Custom Shop: aquele timbre de vidro que fez a história do instrumento.</p>
+      <div class="selos"><span class="selo">Com case</span></div>
+      <div class="ficha">
+        <dl>
+          <div class="par"><dt>Corpo</dt><dd>Alder</dd></div>
+          <div class="par"><dt>Braço</dt><dd>Maple, perfil Modern C</dd></div>
+          <div class="par"><dt>Escala</dt><dd>Maple, raio 9,5"</dd></div>
+          <div class="par"><dt>Captadores</dt><dd>3 single-coils Custom Shop Fat '50s</dd></div>
+          <div class="par"><dt>Ponte</dt><dd>Tremolo 2 pivôs (Gotoh)</dd></div>
+          <div class="par"><dt>Tarraxas</dt><dd>Fender Deluxe</dd></div>
+          <div class="par"><dt>Controles</dt><dd>1 volume · 2 tones · 5 posições</dd></div>
+          <div class="par"><dt>Fabricação</dt><dd>Corona, Califórnia</dd></div>
+        </dl>
+      </div>
+      <div class="preco-bloco">
+        <p class="valor"><sup>R$</sup>15.000</p>
+        <p class="parcela">ou <b>10x de R$ 1.500</b> sem juros · condição especial no PIX</p>
+        <div class="acoes acoes--lado">
+          <a class="btn btn--primario" data-wa="Fender Stratocaster American Special" href="#">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            Quero comprar agora
+          </a>
+          <a class="btn btn--fantasma" data-wa-teste="Fender Stratocaster American Special" href="#">Agendar para testar</a>
+        </div>
+        <p class="nota">Valores sujeitos a alteração e à disponibilidade. Peças únicas: quando sai, sai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ======================================================================
+   DEMO ESTÁTICA — trocar pelo número real antes de publicar.
+   O catálogo traz (67) 98138-0428 → '5567981380428'
+   ====================================================================== */
+const WHATSAPP = '5567999999999';
+
+(function(){
+  const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+  document.querySelectorAll('[data-wa]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Vi a ' + a.dataset.wa + ' no catálogo e quero comprar. Ainda está disponível?');
+  });
+  document.querySelectorAll('[data-wa-teste]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Quero agendar um horário para testar a ' + a.dataset.waTeste + '.');
+  });
+  document.querySelectorAll('[data-wa-parecida]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Vi que o ' + a.dataset.waParecida + ' já foi vendido. Tem algo parecido no acervo?');
+  });
+
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fino  = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* a luz segue o cursor */
+  if(fino && !calmo){
+    document.querySelectorAll('[data-luz]').forEach(el=>{
+      el.addEventListener('pointermove', e=>{
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+        el.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+      },{passive:true});
+    });
+  }
+
+  /* revelação lenta */
+  const alvos = document.querySelectorAll('.rv');
+  if(calmo || !('IntersectionObserver' in window)){
+    alvos.forEach(e=>e.classList.add('is-in'));
+  } else {
+    const io = new IntersectionObserver(es=>{
+      es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target);} });
+    },{rootMargin:'0px 0px -10% 0px',threshold:.1});
+    alvos.forEach(e=>io.observe(e));
+  }
+
+  /* sem cursor: acende a peça que está no centro da tela */
+  if(!fino && !calmo && 'IntersectionObserver' in window){
+    const io2 = new IntersectionObserver(es=>{
+      es.forEach(en=> en.target.classList.toggle('esta-no-centro', en.isIntersecting));
+    },{rootMargin:'-32% 0px -32% 0px',threshold:0});
+    document.querySelectorAll('.slot').forEach(s=>io2.observe(s));
+  }
+})();
+</script>
+</body>
+</html>

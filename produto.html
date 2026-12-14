@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>(function(){var d=document.documentElement;
+var t=new URLSearchParams(location.search).get("tema");
+d.dataset.tema=(t==="escuro")?"escuro":"claro";d.className+=" js";})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Luthiano · Instrumento do acervo</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- ===================== HEADER FIXO ===================== -->
+<header class="cabeca">
+  <div class="cabeca__in">
+    <a class="marca" id="marcaLink" href="index.html" aria-label="Luthiano — página inicial">
+      <img class="logo-branco" src="assets/logo-luthiano.png" alt="Luthiano">
+        <img class="logo-tinta" src="assets/logo-luthiano-ink.png" alt="" aria-hidden="true">
+    </a>
+
+    <button class="menu-btn" id="menuBtn" type="button"
+            aria-expanded="false" aria-controls="menuCat" aria-label="Categorias do acervo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.4 4.4h11.2M2.4 8h11.2M2.4 11.6h11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Categorias</span>
+      <svg class="chev" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.8 4.4 6 7.6l3.2-3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="menu" id="menuCat"><ul class="abas" id="abas"></ul></div>
+
+    <a class="zap" id="zapTopo" href="#" aria-label="Falar no WhatsApp">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>WhatsApp</span>
+    </a>
+  </div>
+</header>
+<div class="menu-fundo" id="menuFundo" hidden></div>
+
+<main class="prod faixa" id="prod" hidden>
+  <nav class="trilha" aria-label="Você está em">
+    <a id="trilhaHome" href="index.html">Acervo</a>
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m4.6 2.8 3.2 3.2-3.2 3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <a id="trilhaCat" href="index.html">Categoria</a>
+  </nav>
+
+  <div class="prod__grid">
+    <!-- galeria -->
+    <div class="galeria" id="galeria">
+      <div class="galeria__principal" id="galeriaPrincipal"></div>
+      <ul class="miniaturas" id="miniaturas"></ul>
+    </div>
+
+    <!-- informação e compra -->
+    <div class="prod__info">
+      <h1 id="nome"></h1>
+      <p class="prod__sub" id="sub"></p>
+      <p class="prod__desc" id="desc"></p>
+      <ul class="selos" id="selos"></ul>
+
+      <div id="avisoVendido"></div>
+
+      <div class="prod__caixa" id="caixa">
+        <p class="preco"><sup>R$</sup><span id="preco"></span></p>
+        <p class="parcela" id="parcela"></p>
+        <p class="pix" id="pix">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.9 14.1 8 8 14.1 1.9 8 8 1.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          Condição especial no PIX — consulte
+        </p>
+        <div class="acoes">
+          <a class="btn btn--amb" id="btnComprar" href="#">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <span id="rotuloComprar">Quero comprar agora</span>
+          </a>
+          <a class="btn btn--linha" id="btnTestar" href="#">Agendar para testar</a>
+        </div>
+      </div>
+
+      <ul class="garantias" id="garantias"></ul>
+
+      <section class="ficha" id="fichaBloco">
+        <h2>Ficha técnica</h2>
+        <dl id="ficha"></dl>
+      </section>
+    </div>
+  </div>
+</main>
+
+<section class="sugestoes faixa" id="sugestoesBloco" hidden>
+  <h2>Você também pode <span class="it">gostar.</span></h2>
+  <ul class="grade" id="sugestoes"></ul>
+</section>
+
+<section class="faixa estado-vazio" id="naoAchou" hidden>
+  <h1>Essa peça saiu do acervo.</h1>
+  <p>O link que você abriu aponta pra uma peça que não está mais aqui. O acervo gira rápido — pode ser que tenha chegado algo parecido.</p>
+  <div class="acoes">
+    <a class="btn btn--amb" id="naoAchouZap" href="#">Perguntar o que chegou</a>
+    <a class="btn btn--linha" href="index.html#vitrine">Ver todo o acervo</a>
+  </div>
+</section>
+
+<noscript>
+  <div class="faixa" style="padding-top:calc(var(--topo) + 28px);padding-bottom:40px">
+    <p class="aviso">Esta página precisa de JavaScript para carregar o instrumento.
+    <a href="index.html" style="color:var(--ambar-claro)">Voltar ao acervo</a> ou chamar no WhatsApp <strong>(67) 98138-0428</strong>.</p>
+  </div>
+</noscript>
+
+<!-- ===================== RODAPÉ ===================== -->
+<div class="barra" id="barra" hidden>
+  <div class="barra__preco">
+    <p class="preco"><sup>R$</sup><span id="barraPreco"></span></p>
+    <p class="rotulo" id="barraParcela"></p>
+  </div>
+  <a class="btn btn--amb" id="barraBtn" href="#">Comprar agora</a>
+</div>
+
+<footer class="rodape">
+  <div class="faixa rodape__in">
+    <div>
+      <img class="logo-branco" src="assets/logo-luthiano.png" alt="Luthiano">
+      <img class="logo-tinta" src="assets/logo-luthiano-ink.png" alt="" aria-hidden="true">
+      <p>Oficina de luthieria.<br>Instrumentos escolhidos a dedo.</p>
+      <p class="fino">Valores sujeitos a alteração e à disponibilidade.<br>Peças únicas: quando sai, sai.</p>
+    </div>
+    <div>
+      <h3>Onde estamos</h3>
+      <p>Rua São Remo, 509 — Vilas Boas<br>Campo Grande/MS · CEP 79051-230</p>
+      <p>Seg a sex, 9h às 18h<br>Sábado, 9h às 13h</p>
+    </div>
+    <div>
+      <h3>Falar com a gente</h3>
+      <p><a id="zapRodape" href="#">WhatsApp (67) 98138-0428</a></p>
+      <p><a href="https://instagram.com/luthianoluthier" target="_blank" rel="noopener">Instagram @luthianoluthier</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="dados.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const pedido = new URLSearchParams(location.search).get("id");
+  const p = PECAS.find(x => x.id === pedido) || null;
+
+  /* ---------- categorias levam de volta à vitrine filtrada ---------- */
+  montarCabeca({ comoLink: true });
+  if(p){
+    const atual = document.querySelector('.aba[data-cat="' + p.cat + '"]');
+    if(atual){ atual.classList.add("ativa"); atual.setAttribute("aria-current","page"); }
+  }
+
+  /* ---------- peça inexistente: estado próprio, nunca outra peça no lugar ---------- */
+  if(!p){
+    document.title = "Luthiano · Peça não encontrada";
+    const zap = linkWhats("Olá, Luthiano! Abri um link de uma peça que não está mais no site. O que chegou de parecido?");
+    $("#naoAchouZap").href = zap;
+    document.querySelectorAll('#naoAchou a[href="index.html#vitrine"]').forEach(a => a.href = linkHome("#vitrine"));
+    $("#zapTopo").href = $("#zapRodape").href = zap;
+    $("#naoAchou").hidden = false;
+    $("#prod").remove();
+    $("#sugestoesBloco").remove();
+    $("#barra").remove();
+    return;
+  }
+
+  document.title = "Luthiano · " + p.marca + " " + p.nome + (p.vendido ? " · Vendido" : "");
+  $("#zapTopo").href = $("#zapRodape").href =
+    linkWhats("Olá, Luthiano! Vim pelo site e quero saber mais sobre " + p.marca + " " + p.nome + ".");
+
+  /* voltar tem de cair na mesma home de onde a pessoa veio */
+  $("#marcaLink").href = linkHome();
+  $("#trilhaHome").href = linkHome("#vitrine");
+  const tc = $("#trilhaCat");
+  tc.textContent = nomeCategoria(p.cat);
+  tc.href = linkHome("?cat=" + p.cat + "#vitrine");
+
+  /* ---------- galeria ---------- */
+  const fotos = [foto(p)];
+  const det = detalhe(p);
+  if(det) fotos.push(det);
+
+  const grande = document.createElement("img");
+  grande.src = fotos[0];
+  grande.alt = p.marca + " " + p.nome + (p.sub ? " — " + p.sub : "");
+  $("#galeriaPrincipal").appendChild(grande);
+  if(p.vendido){
+    $("#galeria").classList.add("galeria--vendido");
+    /* o estado não pode depender só da dessaturação */
+    const t = document.createElement("span");
+    t.className = "tag tag--vendido"; t.textContent = "Vendido";
+    $(".galeria__principal").appendChild(t);
+  }
+
+  const minis = $("#miniaturas");
+  if(fotos.length > 1){
+    fotos.forEach((src, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "mini";
+      b.setAttribute("aria-current", i === 0 ? "true" : "false");
+      b.setAttribute("aria-label", "Ver foto " + (i + 1) + " de " + fotos.length);
+      const im = document.createElement("img");
+      im.src = src; im.alt = ""; im.loading = "lazy";
+      b.appendChild(im);
+      b.addEventListener("click", () => {
+        grande.src = src;
+        minis.querySelectorAll(".mini").forEach(x => x.setAttribute("aria-current", x === b ? "true" : "false"));
+      });
+      li.appendChild(b); minis.appendChild(li);
+    });
+  } else { minis.remove(); }
+
+  /* ---------- texto ---------- */
+  $("#nome").textContent = p.marca + " " + p.nome;
+  $("#sub").textContent = p.sub || "";
+  $("#desc").textContent = p.desc;
+
+  const selos = $("#selos");
+  if(p.selos.length){
+    p.selos.forEach(x => {
+      const li = document.createElement("li");
+      li.className = "selo"; li.textContent = x;
+      selos.appendChild(li);
+    });
+  } else { selos.remove(); }
+
+  /* ---------- preço e ações ---------- */
+  $("#preco").textContent = brl(p.preco);
+
+  if(p.vendido){
+    $("#caixa").classList.add("prod__caixa--vendido");
+    $("#avisoVendido").innerHTML =
+      '<p class="vendido-aviso">' +
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+      '<circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/>' +
+      '<path d="M8 4.8v3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>' +
+      '<span><strong>Esta peça já foi vendida.</strong> Fica no acervo mais um tempo pra você ver o que gira por aqui — e a gente procura uma parecida pra você.</span></p>';
+    $("#parcela").textContent = "Peça única — quando sai, sai.";
+    $("#pix").remove();
+    $("#rotuloComprar").textContent = "Procuro uma parecida";
+    $("#btnComprar").href = whatsParecida(p);
+    $("#btnTestar").textContent = "Ver o que está disponível";
+    $("#btnTestar").href = linkHome("?cat=" + p.cat + "#vitrine");
+  } else {
+    $("#parcela").innerHTML = "ou <b>10x de R$ " + parcela(p.preco) + "</b> sem juros";
+    $("#btnComprar").href = whatsComprar(p);
+    $("#btnTestar").href = whatsTestar(p);
+    /* dizer o que o botão faz: o medo aqui é achar que está comprando */
+    const nota = document.createElement("p");
+    nota.className = "nota-acao";
+    nota.textContent = "Abre o WhatsApp com a mensagem já escrita. Sem compromisso.";
+    $("#caixa").appendChild(nota);
+  }
+
+  /* ---------- garantias: não prometer parcelamento de peça vendida ---------- */
+  const GARANTIAS = p.vendido ? [
+    ["bancada","Toda peça do acervo passa pela bancada"],
+    ["check","Regulada e conferida pelo luthier"],
+    ["novo","Chega peça nova no acervo toda semana"],
+    ["testar","Venha testar o que está disponível"]
+  ] : [
+    ["bancada","Garantia de 3 meses com o luthier"],
+    ["check","Regulado na bancada antes da entrega"],
+    ["cartao","Até 10x sem juros no cartão"],
+    ["testar","Experimente na oficina, em Campo Grande"]
+  ];
+  const ICONES = {
+    bancada:'<path d="M8 1.8 13.2 4v4c0 3-2.2 5.1-5.2 6.2C5 13.1 2.8 11 2.8 8V4L8 1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="m5.9 7.9 1.5 1.5 3-3.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    check:'<path d="M2.4 8.4 6 12l7.6-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    cartao:'<rect x="1.8" y="3.4" width="12.4" height="9.2" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 6.6h12.4" stroke="currentColor" stroke-width="1.3"/>',
+    novo:'<path d="M8 1.9 14.1 8 8 14.1 1.9 8 8 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+    testar:'<path d="M8 2.4v6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4.5 5.2a4.4 4.4 0 1 0 7 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+  };
+  $("#garantias").innerHTML = GARANTIAS.map(([ic, txt]) =>
+    '<li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    ICONES[ic] + '</svg><span>' + txt + '</span></li>').join("");
+
+  /* ---------- ficha técnica ---------- */
+  const ficha = $("#ficha");
+  if(p.ficha && p.ficha.length){
+    p.ficha.forEach(([rotulo, valor]) => {
+      const div = document.createElement("div");
+      const dt = document.createElement("dt"); dt.textContent = rotulo;
+      const dd = document.createElement("dd"); dd.textContent = valor;
+      div.appendChild(dt); div.appendChild(dd); ficha.appendChild(div);
+    });
+  } else { $("#fichaBloco").remove(); }
+
+  $("#prod").hidden = false;
+  $("#naoAchou").remove();
+
+  /* ---------- você também pode gostar ---------- */
+  const pool = PECAS.filter(q => q.id !== p.id && !q.vendido);
+  pool.sort((a, b) => {
+    const ca = a.cat === p.cat ? 0 : 1, cb = b.cat === p.cat ? 0 : 1;
+    if(ca !== cb) return ca - cb;
+    return Math.abs(a.preco - p.preco) - Math.abs(b.preco - p.preco);
+  });
+  const sug = pool.slice(0, 4);
+  if(sug.length){
+    const alvo = $("#sugestoes");
+    sug.forEach(q => alvo.appendChild(cardPeca(q)));
+    $("#sugestoesBloco").hidden = false;
+  }
+
+  /* ---------- barra de ação: a decisão acontece lá embaixo, o botão some lá em cima ---------- */
+  const barra = $("#barra");
+  $("#barraPreco").textContent = brl(p.preco);
+  $("#barraParcela").textContent = p.vendido
+    ? "Peça vendida"
+    : "10x de R$ " + parcela(p.preco);
+  $("#barraBtn").textContent = p.vendido ? "Procuro uma parecida" : "Comprar agora";
+  $("#barraBtn").href = p.vendido ? whatsParecida(p) : whatsComprar(p);
+  if(p.vendido) barra.querySelector(".preco").classList.add("riscado");
+  barra.hidden = false;
+
+  if("IntersectionObserver" in window){
+    const vigia = new IntersectionObserver(es => {
+      barra.classList.toggle("aparece", !es[0].isIntersecting && es[0].boundingClientRect.top < 0);
+    }, { threshold:0 });
+    vigia.observe($("#caixa"));
+  }
+
+  /* ---------- revelação discreta ---------- */
+  if(!calmo && "IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => {
+      es.forEach(en => { if(en.isIntersecting){ en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { rootMargin:"0px 0px -5% 0px", threshold:.05 });
+    document.querySelectorAll("#sugestoes .card").forEach(e => { e.classList.add("rv"); io.observe(e); });
+  }
+  propagarTema();
+})();
+</script>
+</body>
+</html>

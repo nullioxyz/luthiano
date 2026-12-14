@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.className+=" js"</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luthiano · Acervo 2026 — Conceito C: Acervo</title>
+<style>
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/eb-garamond-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/eb-garamond-italic-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("../assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+/* ===== Mundo: o catálogo impresso ===== */
+:root{
+  --papel:#EDE4D3; --papel-2:#E5DAC6; --papel-3:#DED1B9;
+  --tinta:#241A12; --tinta-2:#5B4C3C; --tinta-3:#6E5F4C;
+  --ambar:#8F4A12; --ambar-vivo:#9A5210; --terra:#A8432F;
+  --fio:rgba(36,26,18,.2); --fio-fraco:rgba(36,26,18,.12);
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --folga:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta-2);
+  font-family:var(--serif);font-size:18px;line-height:1.56;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* fibra do papel: ruído fino e neutro, sem manchas ao ladrilhar */
+body::after{content:"";position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:url("../assets/papel.png") repeat;background-size:240px 240px;
+  opacity:.42;mix-blend-mode:overlay}
+::selection{background:var(--ambar-vivo);color:var(--papel)}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--tinta);
+  letter-spacing:-.012em;line-height:1.03;margin:0;text-wrap:balance}
+em,.it{font-style:italic;color:var(--ambar-vivo)}
+.rotulo{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--ambar);margin:0}
+.rotulo--mudo{color:var(--tinta-3)}
+.categorias{display:flex;flex-wrap:wrap;align-items:center;gap:2px 15px;margin:0}
+.categorias a{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);text-decoration:none;position:relative;padding:5px 0;transition:color .3s ease}
+.categorias a:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;translate:0 -50%}
+.categorias a:hover{color:var(--tinta)}
+.faixa{max-width:1160px;margin:0 auto;padding:0 var(--folga)}
+
+/* ===== Cabeçalho impresso ===== */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:20px var(--folga) 14px;border-bottom:2px solid var(--tinta)}
+.masthead img{height:30px;width:auto;display:block}
+.masthead .rotulo{font-size:11px}
+
+/* ===== Abertura editorial ===== */
+.abertura{padding:clamp(34px,7vw,74px) 0 clamp(30px,6vw,58px);border-bottom:1px solid var(--fio)}
+.abertura__grade{display:grid;gap:clamp(22px,4vw,46px);grid-template-columns:1fr}
+@media(min-width:860px){.abertura__grade{grid-template-columns:1.25fr .75fr;align-items:end}}
+.abertura h1{font-size:clamp(46px,12vw,104px);margin:.12em 0 .3em}
+.abertura h1 em{display:block}
+.abertura .lead{font-size:clamp(17px,3.6vw,21px);color:var(--tinta-2);max-width:40ch;margin:0;line-height:1.5}
+.abertura figure{margin:0}
+.abertura figure img{width:100%;height:auto;display:block;aspect-ratio:4/3.2;object-fit:cover;object-position:50% 40%;
+  filter:sepia(.14) contrast(1.02)}
+.abertura figcaption{font-family:var(--sans);font-size:11px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--tinta-3);margin-top:9px;line-height:1.5}
+
+/* régua de números */
+.regua{display:flex;flex-wrap:wrap;gap:clamp(22px,6vw,56px);margin-top:clamp(26px,5vw,40px);
+  padding-top:18px;border-top:1px solid var(--fio)}
+.regua .n{font-family:var(--serif);font-size:clamp(30px,8vw,46px);color:var(--tinta);line-height:1;
+  display:block;font-variant-numeric:tabular-nums}
+.regua .n i{font-style:italic;color:var(--ambar-vivo);font-size:.6em}
+.regua .rotulo{margin-top:6px}
+
+/* ===== ÍNDICE com pontilhado ===== */
+.indice{padding:clamp(40px,8vw,82px) 0}
+.indice__grade{display:grid;gap:clamp(24px,4vw,54px);grid-template-columns:1fr}
+@media(min-width:1000px){.indice__grade{grid-template-columns:1fr 300px}}
+.indice h2{font-size:clamp(28px,6.6vw,46px);margin:0 0 .1em}
+.indice .cat{font-family:var(--serif);font-style:italic;font-size:clamp(22px,5vw,30px);
+  color:var(--tinta);margin:clamp(26px,4vw,38px) 0 2px;display:flex;align-items:baseline;
+  justify-content:space-between;gap:16px;border-bottom:1px solid var(--tinta);padding-bottom:7px}
+.indice .cat .rotulo{font-style:normal}
+
+.linha{display:flex;align-items:baseline;gap:9px;padding:11px 0;border-bottom:1px solid var(--fio-fraco);
+  text-decoration:none;color:inherit;cursor:pointer}
+.linha:hover .nome{color:var(--ambar-vivo)}
+.linha .nome{font-size:17px;color:var(--tinta);line-height:1.3;transition:color .3s ease}
+.linha .nome small{font-size:13px;color:var(--tinta-3);font-style:italic;margin-left:5px}
+.linha .pontos{flex:1;min-width:14px;align-self:center;height:0;
+  border-bottom:1.5px dotted rgba(36,26,18,.34)}
+.linha .preco{font-size:17px;color:var(--ambar);white-space:nowrap;font-variant-numeric:tabular-nums}
+.linha .folio{font-family:var(--sans);font-size:11px;color:var(--tinta-3);
+  width:22px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+/* vendida no índice: tinta fraca + risco + itálico (nunca só a cor) */
+.linha--vendida .nome{color:var(--tinta-3);font-style:italic}
+.linha--vendida .preco{color:var(--tinta-3);text-decoration:line-through;
+  text-decoration-thickness:1px;text-decoration-color:rgba(36,26,18,.4)}
+.linha--vendida .pontos{border-bottom-style:solid;border-bottom-color:rgba(36,26,18,.14)}
+.linha--vendida:hover .nome{color:var(--tinta-2)}
+.marca-v{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--terra);border:1px solid rgba(168,67,47,.5);padding:2px 6px;margin-left:8px;white-space:nowrap}
+
+/* marginália: a peça aparece na margem */
+.margem{display:none}
+@media(min-width:1000px){
+  .margem{display:block;position:sticky;top:28px;align-self:start}
+  .margem__quadro{position:relative;aspect-ratio:3/3.6;overflow:hidden;background:var(--papel-3);
+    border:1px solid var(--fio)}
+  .margem__quadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+    opacity:0;transition:opacity .55s ease;filter:sepia(.14)}
+  .margem__quadro img.ativa{opacity:1}
+  .margem p{font-family:var(--sans);font-size:11px;letter-spacing:.17em;text-transform:uppercase;
+    color:var(--tinta-3);margin:9px 0 0;line-height:1.6;font-size:11px}
+}
+
+/* ===== Pranchas (os dois estados) ===== */
+.pranchas{padding:clamp(40px,8vw,80px) 0;border-top:1px solid var(--fio)}
+.pranchas__grade{display:grid;gap:clamp(28px,5vw,48px);grid-template-columns:1fr;margin-top:clamp(24px,4vw,36px)}
+@media(min-width:760px){.pranchas__grade{grid-template-columns:1fr 1fr}}
+.prancha{display:flex;flex-direction:column}
+.prancha__fig{position:relative;overflow:hidden;background:var(--papel-3);aspect-ratio:4/3.3;
+  border:1px solid var(--fio)}
+.prancha__fig img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;
+  filter:sepia(.14) contrast(1.02);transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.prancha:hover .prancha__fig img{transform:scale(1.035)}
+.prancha__folio{position:absolute;left:0;top:0;background:var(--papel);color:var(--tinta);
+  font-family:var(--sans);font-size:11px;letter-spacing:.16em;padding:6px 10px;
+  border-right:1px solid var(--fio);border-bottom:1px solid var(--fio);font-variant-numeric:tabular-nums}
+.prancha h3{font-size:clamp(25px,5.6vw,31px);margin:.4em 0 .08em}
+.prancha .sub{font-style:italic;font-size:18px;color:var(--ambar-vivo);margin:0 0 10px}
+.prancha .desc{font-size:16px;color:var(--tinta-2);margin:0 0 14px;line-height:1.5;max-width:44ch}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.selo{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ambar);border:1px solid rgba(143,74,18,.45);padding:5px 10px;white-space:nowrap}
+.valor{font-family:var(--serif);font-size:clamp(30px,7vw,38px);color:var(--tinta);line-height:1;
+  display:flex;align-items:baseline;gap:5px;margin:0;font-variant-numeric:tabular-nums}
+.valor sup{font-size:.4em;color:var(--ambar);position:relative;top:-.1em}
+.parcela{font-family:var(--sans);font-size:12.5px;color:var(--tinta-3);margin:7px 0 0}
+.parcela b{color:var(--tinta-2);font-weight:500}
+.prancha .fundo{margin-top:auto;padding-top:14px;border-top:1px solid var(--fio)}
+
+/* carimbo de VENDIDO sobreimpresso */
+.prancha--vendida .prancha__fig img{filter:sepia(.3) grayscale(.72) contrast(.96) brightness(1.04)}
+.carimbo{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-8deg;
+  border:2.5px solid rgba(168,67,47,.85);color:#9B3B28;background:rgba(237,228,211,.86);
+  font-family:var(--sans);font-size:clamp(15px,3.6vw,19px);font-weight:700;letter-spacing:.28em;
+  text-transform:uppercase;padding:9px 20px;white-space:nowrap;box-shadow:0 2px 14px rgba(36,26,18,.18)}
+.prancha--vendida h3,.prancha--vendida .valor{color:var(--tinta-3)}
+.prancha--vendida .sub{color:var(--tinta-3)}
+.prancha--vendida .valor{text-decoration:line-through;text-decoration-thickness:1px;
+  text-decoration-color:rgba(36,26,18,.38)}
+.prancha--vendida .valor sup{color:var(--tinta-3)}
+.saiu{font-family:var(--sans);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--terra);margin:0 0 12px}
+
+/* ===== Botões ===== */
+.acoes{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+@media(min-width:480px){.acoes--lado{flex-direction:row}.acoes--lado>*{flex:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;
+  padding:15px 20px;text-decoration:none;cursor:pointer;border:1px solid transparent;min-height:50px;
+  transition:background-color .3s ease,color .3s ease,border-color .3s ease;text-align:center}
+.btn--primario{background:var(--tinta);color:var(--papel)}
+.btn--primario:hover{background:var(--ambar);color:var(--papel)}
+.btn--fantasma{border-color:var(--tinta);color:var(--tinta)}
+.btn--fantasma:hover{background:var(--tinta);color:var(--papel)}
+
+/* ===== Detalhe: colunas de revista ===== */
+.detalhe{padding:clamp(44px,8vw,90px) 0 clamp(56px,10vw,110px);border-top:2px solid var(--tinta)}
+.det{display:grid;gap:clamp(26px,5vw,52px);grid-template-columns:1fr}
+@media(min-width:920px){.det{grid-template-columns:1fr 1.02fr;align-items:start}
+  .det__midia{position:sticky;top:26px}}
+.det__fig{position:relative;overflow:hidden;background:var(--papel-3);aspect-ratio:3/3.6;border:1px solid var(--fio)}
+.det__fig>img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;filter:sepia(.14) contrast(1.02)}
+.det__inset{position:absolute;right:13px;bottom:13px;width:33%;max-width:168px;aspect-ratio:1/1.08;
+  overflow:hidden;border:1px solid var(--fio);background:var(--papel)}
+.det__inset img{width:100%;height:100%;object-fit:cover;filter:sepia(.14)}
+.det h2{font-size:clamp(34px,8.4vw,58px);margin:.2em 0 .06em}
+.det .sub{font-style:italic;font-size:clamp(20px,4.8vw,27px);color:var(--ambar-vivo);margin:0 0 .6em}
+.det .desc{font-size:18px;color:var(--tinta-2);max-width:50ch;margin:0 0 clamp(22px,4vw,30px);line-height:1.56}
+@media(min-width:620px){.det .desc{columns:2;column-gap:34px;max-width:none}}
+.ficha{border-top:1px solid var(--tinta);padding-top:6px;margin:0 0 clamp(22px,4vw,30px)}
+.ficha dl{display:grid;grid-template-columns:1fr;margin:0}
+@media(min-width:560px){.ficha dl{grid-template-columns:1fr 1fr;column-gap:40px}}
+.ficha .par{padding:12px 0;border-bottom:1px solid var(--fio-fraco)}
+.ficha dt{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.21em;
+  text-transform:uppercase;color:var(--ambar);margin:0 0 4px}
+.ficha dd{margin:0;font-size:17px;color:var(--tinta);line-height:1.4}
+.preco-bloco{border-top:1px solid var(--tinta);padding-top:clamp(20px,4vw,26px)}
+.preco-bloco .valor{font-size:clamp(44px,12vw,68px)}
+.nota{font-family:var(--sans);font-size:12.5px;color:var(--tinta-3);margin:14px 0 0;line-height:1.5}
+
+html:not(.js) .rv{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(20px);
+  transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+.rv.is-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <img src="../assets/logo-luthiano-ink.png" alt="Luthiano">
+  <p class="rotulo rotulo--mudo">Catálogo acervo 2026</p>
+</header>
+
+<!-- ===== ABERTURA ===== -->
+<section class="abertura faixa">
+  <div class="abertura__grade">
+    <div>
+      <nav class="categorias" aria-label="Categorias do acervo"><a href="#">Guitarras</a><a href="#">Baixos</a><a href="#">Violões</a><a href="#">Amps</a><a href="#">Pedais</a></nav>
+      <h1>Instrumentos<br>escolhidos <em>a dedo.</em></h1>
+      <p class="lead">Cada peça deste acervo passou pela bancada do Luthiano antes de chegar até você: conferida, regulada e pronta pra tocar.</p>
+      <div class="regua">
+        <div><span class="n" data-conta="34">34</span><p class="rotulo rotulo--mudo">Peças no acervo</p></div>
+        <div><span class="n" data-conta="5">5</span><p class="rotulo rotulo--mudo">Categorias</p></div>
+        <div><span class="n"><span data-conta="3">3</span><i> meses</i></span><p class="rotulo rotulo--mudo">De garantia</p></div>
+      </div>
+    </div>
+    <figure>
+      <img src="../assets/fotos/fender-stratocaster-american-special.jpg"
+           alt="Fender Stratocaster American Special apoiada na escada da oficina">
+      <figcaption>Fender Stratocaster American Special · Corona, Califórnia · 06 / 34</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== ÍNDICE ===== -->
+<section class="indice faixa">
+  <div class="indice__grade">
+    <div>
+      <h2>O acervo <em>de ponta a ponta.</em></h2>
+
+      <p class="cat">Guitarras <span class="rotulo rotulo--mudo">5 peças</span></p>
+      <a class="linha" data-foto="fender-stratocaster-american-special" data-legenda="Fender Stratocaster American Special" href="#detalhe">
+        <span class="nome">Fender Stratocaster American Special <small>Guitarra</small></span>
+        <span class="pontos"></span><span class="preco">R$ 15.000</span><span class="folio">06</span></a>
+      <a class="linha" data-foto="ibanez-gb10em-george-benson" data-legenda="Ibanez GB10EM George Benson" href="#">
+        <span class="nome">Ibanez GB10EM George Benson <small>Semiacústica</small></span>
+        <span class="pontos"></span><span class="preco">R$ 9.000</span><span class="folio">07</span></a>
+      <a class="linha" data-foto="replica-zakk-wylde" data-legenda="Réplica Zakk Wylde Signature" href="#">
+        <span class="nome">Réplica Zakk Wylde Signature <small>Guitarra</small></span>
+        <span class="pontos"></span><span class="preco">R$ 7.500</span><span class="folio">08</span></a>
+      <a class="linha" data-foto="strinberg-sgs210t-thinline" data-legenda="Strinberg SGS210T Thinline" href="#">
+        <span class="nome">Strinberg SGS210T Thinline <small>Guitarra</small></span>
+        <span class="pontos"></span><span class="preco">R$ 3.000</span><span class="folio">09</span></a>
+      <a class="linha" data-foto="strinberg-lps230" data-legenda="Strinberg LPS230 Gold Top" href="#">
+        <span class="nome">Strinberg LPS230 <small>Guitarra</small></span>
+        <span class="pontos"></span><span class="preco">R$ 1.600</span><span class="folio">10</span></a>
+
+      <p class="cat">Baixos <span class="rotulo rotulo--mudo">4 peças</span></p>
+      <a class="linha" data-foto="yamaha-trbx505" data-legenda="Yamaha TRBX505" href="#">
+        <span class="nome">Yamaha TRBX505 <small>Baixo 5 cordas</small></span>
+        <span class="pontos"></span><span class="preco">R$ 5.500</span><span class="folio">12</span></a>
+      <a class="linha" data-foto="cort-artisan-pro-v" data-legenda="Cort Artisan Pro V" href="#">
+        <span class="nome">Cort Artisan Pro V <small>Baixo 5 cordas</small></span>
+        <span class="pontos"></span><span class="preco">R$ 5.000</span><span class="folio">13</span></a>
+      <a class="linha linha--vendida" data-foto="ledur-escaravelho" data-legenda="Ledur Escaravelho — vendido" href="#">
+        <span class="nome">Ledur Escaravelho <small>Baixo 5 cordas</small><span class="marca-v">Vendido</span></span>
+        <span class="pontos"></span><span class="preco">R$ 4.500</span><span class="folio">14</span></a>
+      <a class="linha" data-foto="sx-sjb755-jazz-bass" data-legenda="SX SJB755 Jazz Bass" href="#">
+        <span class="nome">SX SJB755 Jazz Bass <small>Baixo 5 cordas</small></span>
+        <span class="pontos"></span><span class="preco">R$ 3.600</span><span class="folio">15</span></a>
+
+      <p class="cat">Violões &amp; cia <span class="rotulo rotulo--mudo">10 peças</span></p>
+      <a class="linha" data-foto="fender-acoustasonic-telecaster" data-legenda="Fender Acoustasonic Telecaster" href="#">
+        <span class="nome">Fender Acoustasonic Telecaster <small>Violão</small></span>
+        <span class="pontos"></span><span class="preco">R$ 14.000</span><span class="folio">17</span></a>
+      <a class="linha" data-foto="yamaha-slg200n-silent" data-legenda="Yamaha SLG200N Silent" href="#">
+        <span class="nome">Yamaha SLG200N Silent <small>Violão nylon</small></span>
+        <span class="pontos"></span><span class="preco">R$ 5.500</span><span class="folio">18</span></a>
+      <a class="linha" data-foto="tranquillo-giannini-no6-1972" data-legenda="Tranquillo Giannini Nº 6 · 1972" href="#">
+        <span class="nome">Tranquillo Giannini Nº 6 · 1972 <small>Violão nylon</small></span>
+        <span class="pontos"></span><span class="preco">R$ 5.000</span><span class="folio">19</span></a>
+      <a class="linha" data-foto="rozini-rv117-dourada" data-legenda="Rozini RV117 Dourada" href="#">
+        <span class="nome">Rozini RV117 Dourada <small>Viola caipira</small></span>
+        <span class="pontos"></span><span class="preco">R$ 3.500</span><span class="folio">20</span></a>
+    </div>
+
+    <aside class="margem" aria-hidden="true">
+      <div class="margem__quadro" id="quadro"></div>
+      <p id="legenda">Passe o cursor no índice</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== PRANCHAS: os dois estados ===== -->
+<section class="pranchas faixa">
+  <h2 class="rv" style="font-size:clamp(26px,6vw,40px)">No acervo <em>agora.</em></h2>
+  <div class="pranchas__grade">
+
+    <!-- DISPONÍVEL -->
+    <article class="prancha rv">
+      <div class="prancha__fig">
+        <img src="../assets/fotos/tranquillo-giannini-no6-1972.jpg" alt="Violão Tranquillo Giannini Nº 6 de 1972, reformado na bancada">
+        <p class="prancha__folio">19 / 34</p>
+      </div>
+      <p class="rotulo" style="margin-top:14px">Violão nylon · Tranquillo Giannini</p>
+      <h3>Nº 6 · 1972</h3>
+      <p class="sub">Reformado pelo Luthiano</p>
+      <p class="desc">Um Giannini de 1972 com mais de meio século de madeira assentada — reformado na bancada e com aquele som que só o tempo dá.</p>
+      <div class="selos"><span class="selo">Vintage</span><span class="selo">Revisado</span></div>
+      <div class="fundo">
+        <p class="valor"><sup>R$</sup>5.000</p>
+        <p class="parcela">ou <b>10x de R$ 500</b> sem juros</p>
+        <div class="acoes">
+          <a class="btn btn--primario" data-wa="Tranquillo Giannini Nº 6 de 1972" href="#">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            Quero comprar agora
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- VENDIDO -->
+    <article class="prancha prancha--vendida rv">
+      <div class="prancha__fig">
+        <img src="../assets/fotos/ledur-escaravelho.jpg" alt="Baixo Ledur Escaravelho de 5 cordas — já vendido">
+        <p class="prancha__folio">14 / 34</p>
+        <p class="carimbo">Vendido</p>
+      </div>
+      <p class="rotulo rotulo--mudo" style="margin-top:14px">Baixo 5 cordas · Ledur</p>
+      <h3>Escaravelho</h3>
+      <p class="sub">Artesanal · raro</p>
+      <p class="desc">Luthieria artesanal brasileira em madeiras nacionais: cedro, imbuia e marfim, com Seymour Duncan e circuito Ledur.</p>
+      <p class="saiu">Saiu do acervo</p>
+      <div class="fundo">
+        <p class="valor"><sup>R$</sup>4.500</p>
+        <p class="parcela">Peça única — quando sai, sai.</p>
+        <div class="acoes">
+          <a class="btn btn--fantasma" data-wa-parecida="Ledur Escaravelho" href="#">Procuro uma parecida</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ===== DETALHE ===== -->
+<section class="detalhe faixa" id="detalhe">
+  <div class="det">
+    <div class="det__midia rv">
+      <div class="det__fig">
+        <img src="../assets/fotos/fender-stratocaster-american-special.jpg" alt="Fender Stratocaster American Special, corpo e escudo">
+        <div class="det__inset">
+          <img src="../assets/detalhes/fender-stratocaster-american-special.jpg" alt="Headstock da Stratocaster American Special">
+        </div>
+      </div>
+    </div>
+    <div class="det__texto rv">
+      <p class="rotulo">Guitarra · Fender &nbsp;·&nbsp; 06 / 34</p>
+      <h2>Stratocaster American Special</h2>
+      <p class="sub">Made in USA · 2012</p>
+      <p class="desc">Strato americana de Corona com os Fat&nbsp;'50s da Custom Shop: aquele timbre de vidro que fez a história do instrumento. Regulada na bancada antes da entrega — altura das cordas, tensor e oitavas ajustados pelo luthier.</p>
+      <div class="selos"><span class="selo">Com case</span></div>
+      <div class="ficha">
+        <dl>
+          <div class="par"><dt>Corpo</dt><dd>Alder</dd></div>
+          <div class="par"><dt>Braço</dt><dd>Maple, perfil Modern C</dd></div>
+          <div class="par"><dt>Escala</dt><dd>Maple, raio 9,5"</dd></div>
+          <div class="par"><dt>Captadores</dt><dd>3 single-coils Custom Shop Fat '50s</dd></div>
+          <div class="par"><dt>Ponte</dt><dd>Tremolo 2 pivôs (Gotoh)</dd></div>
+          <div class="par"><dt>Tarraxas</dt><dd>Fender Deluxe</dd></div>
+          <div class="par"><dt>Controles</dt><dd>1 volume · 2 tones · 5 posições</dd></div>
+          <div class="par"><dt>Fabricação</dt><dd>Corona, Califórnia</dd></div>
+        </dl>
+      </div>
+      <div class="preco-bloco">
+        <p class="valor"><sup>R$</sup>15.000</p>
+        <p class="parcela">ou <b>10x de R$ 1.500</b> sem juros · condição especial no PIX</p>
+        <div class="acoes acoes--lado">
+          <a class="btn btn--primario" data-wa="Fender Stratocaster American Special" href="#">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 7.6c0 3-2.7 5.4-6 5.4-.9 0-1.8-.2-2.6-.5L2 13.5l1.1-3.2C2.4 9.5 2 8.6 2 7.6 2 4.6 4.7 2.2 8 2.2s6 2.4 6 5.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            Quero comprar agora
+          </a>
+          <a class="btn btn--fantasma" data-wa-teste="Fender Stratocaster American Special" href="#">Agendar para testar</a>
+        </div>
+        <p class="nota">Valores sujeitos a alteração e à disponibilidade. Peças únicas: quando sai, sai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ======================================================================
+   DEMO ESTÁTICA — trocar pelo número real antes de publicar.
+   O catálogo traz (67) 98138-0428 → '5567981380428'
+   ====================================================================== */
+const WHATSAPP = '5567999999999';
+
+(function(){
+  const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+  document.querySelectorAll('[data-wa]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Vi a ' + a.dataset.wa + ' no catálogo e quero comprar. Ainda está disponível?');
+  });
+  document.querySelectorAll('[data-wa-teste]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Quero agendar um horário para testar a ' + a.dataset.waTeste + '.');
+  });
+  document.querySelectorAll('[data-wa-parecida]').forEach(a=>{
+    a.href = wa('Olá, Luthiano! Vi que o ' + a.dataset.waParecida + ' já foi vendido. Tem algo parecido no acervo?');
+  });
+
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* revelação */
+  const alvos = document.querySelectorAll('.rv');
+  if(calmo || !('IntersectionObserver' in window)){
+    alvos.forEach(e=>e.classList.add('is-in'));
+  } else {
+    const io = new IntersectionObserver(es=>{
+      es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    alvos.forEach(e=>io.observe(e));
+  }
+
+  /* contadores */
+  document.querySelectorAll('[data-conta]').forEach(el=>{
+    const alvo = +el.dataset.conta;
+    if(calmo){ el.textContent = alvo; return; }
+    let visto=false;
+    const ob = new IntersectionObserver(es=>{
+      if(!es[0].isIntersecting || visto) return; visto=true; ob.disconnect();
+      el.textContent = 0;
+      const dur=1100, t0=performance.now();
+      const passo=t=>{const p=Math.min(1,(t-t0)/dur);
+        el.textContent=Math.round(alvo*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(passo);};
+      requestAnimationFrame(passo);
+    },{threshold:.4});
+    ob.observe(el);
+  });
+
+  /* marginália: a peça do índice aparece na margem */
+  const quadro = document.getElementById('quadro');
+  const legenda = document.getElementById('legenda');
+  if(quadro && matchMedia('(hover:hover)').matches){
+    const cache = new Map();
+    document.querySelectorAll('.linha[data-foto]').forEach(linha=>{
+      linha.addEventListener('pointerenter', ()=>{
+        const slug = linha.dataset.foto;
+        let img = cache.get(slug);
+        if(!img){
+          img = new Image();
+          img.src = '../assets/fotos/' + slug + '.jpg';
+          img.alt = '';
+          quadro.appendChild(img);
+          cache.set(slug, img);
+        }
+        quadro.querySelectorAll('img').forEach(i=>i.classList.toggle('ativa', i===img));
+        legenda.textContent = linha.dataset.legenda;
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
