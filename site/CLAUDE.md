@@ -12,8 +12,8 @@ O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas
 
 - O admin funciona para peças, categorias, conteúdo do site e configurações.
 - As páginas públicas (home, acervo, peça) já usam o visual de `../template`, no tema escuro.
-- **O conteúdo delas ainda é fixo**: `CATALOG_DEMO=true` (padrão) faz `DemoCatalogService` ler `database/data/catalog.php`, com fotos em `public/images/catalogo`. O que se edita no admin só aparece no site com `CATALOG_DEMO=false`, que usa o `CatalogService` (banco). Quando o acervo real for cadastrado, apague o serviço, o `CatalogSeeder`, o arquivo de dados, a configuração e as fotos.
-- `artisan migrate --seed` cria as cinco categorias e as contas de acesso (`UserSeeder`, com dados de `config/accounts.php`). Não há tela de cadastro. Conta existente nunca é alterada; fora do ambiente local, a senha precisa vir do `.env`. As 34 peças ainda não estão no banco: `artisan db:seed --class=CatalogSeeder` cadastra tudo com as fotos, sem duplicar nem alterar o que já existe. Só rode com o OK do Rafael.
+- O site público lê o banco (`CatalogService`), ou seja, o que está no painel. `CATALOG_DEMO=true` troca isso pelo conteúdo fixo de `database/data/catalog.php`, sem gravar nada.
+- `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e texto do luthier, conferidos com o PDF do cliente). Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Não há tela de cadastro de contas; fora do ambiente local, a senha precisa vir do `.env`.
 - Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 

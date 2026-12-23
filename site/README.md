@@ -49,24 +49,20 @@ O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `them
 
 - `.env`: `APP_NAME`, `APP_URL`, `SITE_CATALOG_PATH` (o `/acervo` do endereço), `DB_DATABASE`, `MEDIA_PREFIX` (pasta do cliente no Spaces), contas de acesso e, se houver, Google Analytics e Facebook **do novo cliente**.
 - `config/site.php`: como o painel chama o que é vendido (`item`, hoje "peça"), título do catálogo e tipos de conteúdo do menu "Conteúdo do site".
-- `database/seeders`: categorias iniciais.
 - `docker-compose.yml`: o serviço se chama `luthiano`. Se trocar, troque também `APP_SERVICE`.
 
-### 4. Remova o conteúdo de demonstração
+### 4. Troque os dados iniciais
 
-`CATALOG_DEMO=true` mostra, sem passar pelo banco, as peças fixas da Luthiano. Em outro cliente, mantenha `CATALOG_DEMO=false` e apague `app/Services/DemoCatalogService.php`, `config/catalog.php`, `database/data/catalog.php`, `public/images/catalogo`, a escolha do serviço em `AppServiceProvider` e os testes que usam a demonstração.
+`migrate --seed` grava no banco o que está em `database/data/catalog.php`: categorias, peças, fotos, contato, condições e apresentação. **Hoje são os dados da Luthiano.** Antes de rodar, escolha:
 
-### 5. Cadastre o catálogo de uma vez (opcional)
+- O cliente mandou uma lista: troque o conteúdo desse arquivo e as fotos de `public/images/catalogo` (`1100/<slug>.jpg` e, para a segunda foto, `detalhes/<slug>.jpg`).
+- O cliente vai cadastrar pelo painel: tire o `CatalogSeeder` de `database/seeders/DatabaseSeeder.php`.
 
-Se o cliente mandar uma lista pronta, em vez de apagar os arquivos do passo 4, troque o conteúdo de `database/data/catalog.php` e as fotos de `public/images/catalogo` (`1100/<slug>.jpg` e, para a segunda foto, `detalhes/<slug>.jpg`) e rode:
+Rodar de novo só inclui o que falta. O que foi alterado ou excluído pelo painel fica como está.
 
-```bash
-./vendor/bin/sail artisan db:seed --class=CatalogSeeder
-```
+`CATALOG_DEMO=true` mostra esse mesmo arquivo no site sem passar pelo banco. Deixe `false` no uso normal.
 
-Ele cadastra categorias, peças, fotos e configurações. Rodar de novo só inclui o que falta: o que foi alterado ou excluído pelo painel fica como está. Depois, os arquivos do passo 4 podem ser apagados junto com o seeder e o teste dele.
-
-### 6. Preencha pelo painel
+### 5. Preencha pelo painel
 
 WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descrição para buscadores ficam em Configurações. Peças, categorias e textos de apresentação têm menus próprios.
 
@@ -92,6 +88,7 @@ Os testes usam só o banco `testing`.
 
 ## Em produção
 
+- No primeiro deploy, `php artisan migrate --seed --force` cria as contas e os dados iniciais. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Com `queue:work` ligado, os tamanhos das fotos são gerados em seguida.
 - `php artisan queue:work` sempre ligado: processa as fotos e os envios ao Facebook.
 - `php artisan schedule:run` a cada minuto: apaga acessos antigos (`ANALYTICS_RETENTION_DAYS`) e registros vencidos.
 - `docker-compose-prod.yml`, `scripts/` e `docs/migracao-digitalocean.md` vieram do projeto anterior e ainda precisam ser revistos antes do primeiro deploy.

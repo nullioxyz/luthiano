@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 /**
  * Provisório: devolve o conteúdo de database/data/catalog.php nos mesmos models que o banco
- * devolveria, sem gravar nada. Para ligar o site ao banco, basta CATALOG_DEMO=false.
+ * devolveria, sem gravar nada. Só vale com CATALOG_DEMO=true.
  */
 class DemoCatalogService extends CatalogService
 {

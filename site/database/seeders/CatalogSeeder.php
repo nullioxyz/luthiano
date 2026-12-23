@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * Opcional: cadastra o conteúdo de database/data/catalog.php no banco, com as fotos.
+ * Dados iniciais do site: grava no banco as categorias, peças, fotos e configurações de
+ * database/data/catalog.php. Roda com `migrate --seed` ou sozinho:
  *
  *     php artisan db:seed --class=CatalogSeeder
  *

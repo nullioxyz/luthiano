@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Conteúdo fixo da vitrine, copiado de ../template/dados.js (catálogo 2026).
- * Usado só enquanto config('catalog.demo') estiver ligado: ver App\Services\DemoCatalogService.
+ * Dados iniciais do site: as 34 peças e as condições do catálogo de 2026 (PDF do cliente).
+ * O CatalogSeeder grava tudo no banco. Depois disso, o que vale é o painel.
  * As fotos ficam em public/images/catalogo/{420,800,1100,detalhes}/<slug>.jpg.
  */
 
@@ -126,7 +126,6 @@ return [
                         ['label' => 'Captadores', 'value' => '2 humbuckers'],
                         ['label' => 'Cor', 'value' => 'GD (dourada)'],
                     ],
-                    'sold' => true,
                     'detail' => true,
                 ],
             ],
@@ -190,7 +189,6 @@ return [
                         ['label' => 'Captação', 'value' => 'Seymour Duncan SMB-5D'],
                         ['label' => 'Circuito', 'value' => 'Ledur'],
                     ],
-                    'sold' => true,
                     'detail' => true,
                 ],
                 [
@@ -528,7 +526,6 @@ return [
                         ['label' => 'Tipo', 'value' => 'Processador / simulador de amps'],
                         ['label' => 'Acompanha', 'value' => 'Fonte original'],
                     ],
-                    'sold' => true,
                 ],
                 [
                     'slug' => 'boss-tr2-tremolo',
