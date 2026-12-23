@@ -1,2 +1,20 @@
+# Local tools
 /.claude
 /.impeccable
+.DS_Store
+.~lock.*
+
+# Business documents and backups
+*.pdf
+*.doc
+*.docx
+*.tar.gz
+*.zip
+*.sql
+
+# Design drafts
+/template/capturas
+/template/concepts
+/template/screenshots
+/template/screenshots-vitrine
+/template/undefined
