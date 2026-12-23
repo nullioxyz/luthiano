@@ -11,12 +11,12 @@ export default function Table({ items, onDragEnd, direction }) {
         <table className="w-full md:min-w-[680px] text-left text-sm text-slate-600">
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" className="px-3 py-3 md:px-6">Ordem</th>
-              <th scope="col" className="px-3 py-3 md:px-6">{Singular}</th>
-              <th scope="col" className="hidden px-3 py-3 md:table-cell md:px-6">Categoria</th>
-              <th scope="col" className="hidden px-3 py-3 md:table-cell md:px-6">Preço</th>
-              <th scope="col" className="px-3 py-3 md:px-6">Situação</th>
-              <th scope="col" className="px-3 py-3 md:px-6">Ações</th>
+              <th scope="col" className="px-2 py-3 md:px-6"><div className="sr-only md:not-sr-only">Ordem</div></th>
+              <th scope="col" className="px-2 py-3 md:px-6">{Singular}</th>
+              <th scope="col" className="hidden px-2 py-3 md:table-cell md:px-6">Categoria</th>
+              <th scope="col" className="hidden px-2 py-3 md:table-cell md:px-6">Preço</th>
+              <th scope="col" className="hidden px-2 py-3 md:table-cell md:px-6">Situação</th>
+              <th scope="col" className="px-2 py-3 md:px-6">Ações</th>
             </tr>
           </thead>
           <Droppable droppableId="product-table" direction={direction}>

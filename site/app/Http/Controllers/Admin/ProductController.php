@@ -27,7 +27,7 @@ class ProductController extends Controller
     {
         return Inertia::render('Product/Index', [
             'products' => $this->productRepo
-                ->with(['category'])
+                ->with(['category', 'media'])
                 ->orderBy('order', 'asc')
                 ->orderBy('id', 'asc')
                 ->paginate(80),

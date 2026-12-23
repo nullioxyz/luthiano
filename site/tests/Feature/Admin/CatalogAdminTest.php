@@ -64,6 +64,18 @@ class CatalogAdminTest extends TestCase
         Queue::assertPushed(UploadMediaJob::class, 1);
     }
 
+    public function test_list_brings_the_cover_photo_first(): void
+    {
+        Storage::fake('public');
+        $product = Product::factory()->create();
+        $first = $product->addMedia(UploadedFile::fake()->image('a.jpg'))->toMediaCollection(Product::MEDIA_COLLECTION);
+        $cover = $product->addMedia(UploadedFile::fake()->image('b.jpg'))->toMediaCollection(Product::MEDIA_COLLECTION);
+        (new PhotoService)->sort([['id' => $cover->id, 'order_column' => 1], ['id' => $first->id, 'order_column' => 2]]);
+
+        $this->actingAs(User::factory()->create())->get(route('product.index'))
+            ->assertInertia(fn ($page) => $page->where('products.data.0.media.0.uuid', $cover->uuid));
+    }
+
     public function test_product_can_be_sold_edited_and_put_back_on_sale(): void
     {
         $product = Product::factory()->create(['specs' => [['label' => 'Corpo', 'value' => 'Alder']], 'badges' => ['Vintage']]);
