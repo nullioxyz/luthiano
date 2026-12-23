@@ -1,108 +1,131 @@
 #!/usr/bin/env bash
+#
+# Roda no servidor, chamado por .github/workflows/deploy.yml. Prepara a versão nova em
+# releases/, e só então troca o link `current`. Se o site não responder, volta à anterior.
+# O que o servidor precisa ter antes está em docs/deploy.md.
 
 set -euo pipefail
+umask 002
 
-EXPECTED_TARGET="/var/www/html/solztt"
 TARGET_DIR="${DEPLOY_TARGET_DIR:-}"
 RELEASE_ID="${RELEASE_ID:-}"
-ARTIFACT_PATH="${ARTIFACT_PATH:-}"
-PHP_BIN="${PHP_BIN:-/usr/bin/php}"
+PHP_VERSION="${PHP_VERSION:-8.3}"
+SEED="${SEED:-false}"
+KEEP_RELEASES=5
 
 fail() {
-  echo "ERROR: $*" >&2
+  echo "ERRO: $*" >&2
   exit 1
 }
 
-validate_exact_target() {
-  [ -n "$TARGET_DIR" ] || fail "DEPLOY_TARGET_DIR is required."
-  [ "$TARGET_DIR" = "$EXPECTED_TARGET" ] || fail "Refusing deploy outside $EXPECTED_TARGET."
-}
+# O script apaga pastas: só aceita nomes simples, dentro de /var/www/html.
+[[ "$TARGET_DIR" =~ ^/var/www/html/[a-z0-9-]+$ ]] || fail "Pasta de deploy inválida: '$TARGET_DIR'."
+[[ "$RELEASE_ID" =~ ^[0-9]+-[0-9]+-[a-f0-9]{40}$ ]] || fail "Identificador de versão inválido: '$RELEASE_ID'."
+[[ "$PHP_VERSION" =~ ^[0-9]+\.[0-9]+$ ]] || fail "Versão do PHP inválida: '$PHP_VERSION'."
 
-validate_child_path() {
-  local path="$1"
-
-  case "$path" in
-    "$TARGET_DIR"/*) ;;
-    *)
-      fail "Path '$path' is outside the allowed deploy directory."
-      ;;
-  esac
-}
-
-validate_exact_target
-[ -n "$RELEASE_ID" ] || fail "RELEASE_ID is required."
-[ -n "$ARTIFACT_PATH" ] || fail "ARTIFACT_PATH is required."
-[ -x "$PHP_BIN" ] || fail "PHP binary not executable at $PHP_BIN."
-
-validate_child_path "$ARTIFACT_PATH"
-
+SITE="$(basename "$TARGET_DIR")"
+PHP_BIN="/usr/bin/php$PHP_VERSION"
 INCOMING_DIR="$TARGET_DIR/.incoming/$RELEASE_ID"
 RELEASES_DIR="$TARGET_DIR/releases"
 RELEASE_DIR="$RELEASES_DIR/$RELEASE_ID"
 CURRENT_LINK="$TARGET_DIR/current"
-SHARED_DIR="$TARGET_DIR/shared"
-SHARED_ENV="$SHARED_DIR/.env"
-SHARED_STORAGE="$SHARED_DIR/storage"
+SHARED_ENV="$TARGET_DIR/shared/.env"
+SHARED_STORAGE="$TARGET_DIR/shared/storage"
 
-validate_child_path "$INCOMING_DIR"
-validate_child_path "$RELEASES_DIR"
-validate_child_path "$RELEASE_DIR"
-validate_child_path "$CURRENT_LINK"
-validate_child_path "$SHARED_DIR"
-validate_child_path "$SHARED_ENV"
-validate_child_path "$SHARED_STORAGE"
+[ -x "$PHP_BIN" ] || fail "PHP não encontrado em $PHP_BIN."
+[ -f "$INCOMING_DIR/release.tar.gz" ] || fail "Pacote não encontrado em $INCOMING_DIR."
+[ -f "$SHARED_ENV" ] || fail "Falta o arquivo $SHARED_ENV."
+[ -d "$SHARED_STORAGE" ] || fail "Falta a pasta $SHARED_STORAGE."
 
-[ -f "$ARTIFACT_PATH" ] || fail "Artifact not found at $ARTIFACT_PATH."
-[ -d "$TARGET_DIR" ] || fail "Target directory does not exist: $TARGET_DIR."
-[ -f "$SHARED_ENV" ] || fail "Shared .env file is missing at $SHARED_ENV."
+env_value() {
+  sed -n "s/^$1=//p" "$SHARED_ENV" | tail -n 1 | tr -d "\"'\r"
+}
 
-mkdir -p "$RELEASES_DIR"
-mkdir -p "$SHARED_STORAGE/app/public"
-mkdir -p "$SHARED_STORAGE/framework/cache"
-mkdir -p "$SHARED_STORAGE/framework/sessions"
-mkdir -p "$SHARED_STORAGE/framework/views"
-mkdir -p "$SHARED_STORAGE/logs"
-mkdir -p "$INCOMING_DIR"
+[ "$(env_value APP_ENV)" = production ] || fail "APP_ENV precisa ser production em $SHARED_ENV."
+[ "$(env_value APP_DEBUG)" = false ] || fail "APP_DEBUG precisa ser false em $SHARED_ENV."
+[ -n "$(env_value APP_KEY)" ] || fail "Falta APP_KEY em $SHARED_ENV."
+APP_URL="$(env_value APP_URL)"
+[[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+$ ]] || fail "APP_URL precisa ser o endereço do site, sem barra no fim."
 
-if [ -e "$RELEASE_DIR" ]; then
-  rm -rf "$RELEASE_DIR"
-fi
+# O bucket é dividido com outros sites: sem a pasta própria, os arquivos se misturariam.
+case "$(env_value MEDIA_DISK)" in
+  '' | spaces | s3) [ -n "$(env_value MEDIA_PREFIX)" ] || fail "Falta MEDIA_PREFIX, a pasta deste site no Spaces, em $SHARED_ENV." ;;
+esac
 
+# Como www-data, para o site, a fila e o deploy gravarem com o mesmo dono.
+artisan() {
+  (cd "$1" && sudo -n -u www-data "$PHP_BIN" artisan "${@:2}")
+}
+
+activate() {
+  ln -sfn "$1" "$TARGET_DIR/.current-new" &&
+    mv -Tf "$TARGET_DIR/.current-new" "$CURRENT_LINK" &&
+    sudo -n systemctl reload "php$PHP_VERSION-fpm"
+}
+
+restart_worker() {
+  sudo -n supervisorctl restart "$SITE-worker:*" || echo "AVISO: o worker $SITE-worker não foi reiniciado."
+}
+
+# Pelo próprio servidor, sem depender do DNS.
+site_responds() {
+  local host="${APP_URL#*://}"
+
+  curl -fsS -o /dev/null --max-time 15 --retry 4 --retry-delay 2 --retry-all-errors \
+    --resolve "$host:80:127.0.0.1" --resolve "$host:443:127.0.0.1" "$APP_URL/"
+}
+
+PREVIOUS="$(readlink -f "$CURRENT_LINK" 2>/dev/null || true)"
+[ -d "$PREVIOUS" ] || PREVIOUS=""
+
+# Ao terminar, descarta a versão nova se não foi ela que ficou no ar.
+cleanup() {
+  rm -rf "$INCOMING_DIR"
+  [ "$(readlink -f "$CURRENT_LINK" 2>/dev/null)" = "$RELEASE_DIR" ] || rm -rf "$RELEASE_DIR"
+}
+trap cleanup EXIT
+
+echo "Preparando a versão $RELEASE_ID"
 mkdir -p "$RELEASE_DIR"
-tar -xzf "$ARTIFACT_PATH" -C "$RELEASE_DIR"
+tar -xzf "$INCOMING_DIR/release.tar.gz" -C "$RELEASE_DIR"
 
-[ -f "$RELEASE_DIR/artisan" ] || fail "Missing artisan in extracted artifact."
-[ -f "$RELEASE_DIR/public/build/manifest.json" ] || fail "Missing Vite manifest in extracted artifact."
-[ -f "$RELEASE_DIR/vendor/autoload.php" ] || fail "Missing vendor/autoload.php in extracted artifact."
+for file in artisan public/build/manifest.json vendor/autoload.php; do
+  [ -f "$RELEASE_DIR/$file" ] || fail "Falta $file no pacote."
+done
 
-rm -rf "$RELEASE_DIR/storage"
 ln -sfn "$SHARED_STORAGE" "$RELEASE_DIR/storage"
 ln -sfn "$SHARED_ENV" "$RELEASE_DIR/.env"
-ln -sfn "$RELEASE_DIR/storage/app/public" "$RELEASE_DIR/public/storage"
-
+ln -sfn "$SHARED_STORAGE/app/public" "$RELEASE_DIR/public/storage"
 mkdir -p "$RELEASE_DIR/bootstrap/cache"
-chmod -R ug+rwx "$RELEASE_DIR/bootstrap/cache"
+chgrp -R www-data "$RELEASE_DIR"
+chmod -R g+rX "$RELEASE_DIR"
+chmod g+w "$RELEASE_DIR/bootstrap/cache"
 
-# The shared storage can already contain runtime files created by the webserver
-# user (for example session/view cache files owned by www-data). Touch only the
-# directories we rely on for deploy-time writes and ignore chmod failures on
-# pre-existing runtime files.
-chmod ug+rwx "$RELEASE_DIR/storage" || true
-find "$RELEASE_DIR/storage/app" -type d -exec chmod ug+rwx {} \; 2>/dev/null || true
-find "$RELEASE_DIR/storage/framework" -type d -exec chmod ug+rwx {} \; 2>/dev/null || true
-find "$RELEASE_DIR/storage/logs" -type d -exec chmod ug+rwx {} \; 2>/dev/null || true
+sudo -n -u www-data mkdir -p "$SHARED_STORAGE"/app/public "$SHARED_STORAGE"/framework/{cache/data,sessions,views} "$SHARED_STORAGE"/logs
 
-cd "$RELEASE_DIR"
+artisan "$RELEASE_DIR" config:cache
+artisan "$RELEASE_DIR" route:cache
+artisan "$RELEASE_DIR" event:cache
+artisan "$RELEASE_DIR" view:cache
+artisan "$RELEASE_DIR" migrate --force
+[ "$SEED" != true ] || artisan "$RELEASE_DIR" db:seed --force
 
-"$PHP_BIN" artisan optimize:clear
-"$PHP_BIN" artisan migrate --force
-"$PHP_BIN" artisan config:cache
-"$PHP_BIN" artisan route:cache
-"$PHP_BIN" artisan view:cache
-"$PHP_BIN" artisan event:cache || true
-"$PHP_BIN" artisan queue:restart || true
+if ! activate "$RELEASE_DIR" || ! site_responds; then
+  if [ -n "$PREVIOUS" ]; then
+    activate "$PREVIOUS" || echo "AVISO: recarregue o php$PHP_VERSION-fpm no servidor."
+    restart_worker
+    fail "O site não respondeu em $APP_URL. A versão anterior voltou ao ar; as mudanças no banco ficaram."
+  fi
 
-ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
-sudo systemctl reload php8.2-fpm
+  echo "AVISO: $APP_URL ainda não responde. No primeiro deploy é o esperado: siga com o Apache e o HTTPS em docs/deploy.md."
+fi
 
-echo "Deploy completed successfully to $TARGET_DIR using release $RELEASE_ID."
+restart_worker
+
+# Guarda as últimas versões e nunca apaga a que está no ar.
+find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP_RELEASES + 1)) | cut -d' ' -f2- |
+  while read -r old; do
+    [ "$old" = "$RELEASE_DIR" ] || rm -rf "$old"
+  done
+
+echo "Deploy concluído: $RELEASE_ID"

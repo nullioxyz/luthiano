@@ -92,8 +92,8 @@ Os testes usam só o banco `testing`.
 
 ## Em produção
 
-- No primeiro deploy, `php artisan migrate --seed --force` cria as contas e os dados iniciais. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Com `queue:work` ligado, os tamanhos das fotos são gerados em seguida.
+- O deploy é feito pelo botão do GitHub Actions. O passo a passo, do servidor ao HTTPS, está em `docs/deploy.md`.
+- No primeiro deploy, a opção de dados iniciais (`db:seed`) cria as contas, as peças e os textos. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Com `queue:work` ligado, os tamanhos das fotos são gerados em seguida.
 - `php artisan queue:work` sempre ligado: processa as fotos e os envios ao Facebook.
 - Vídeos: `upload_max_filesize` e `post_max_size` do PHP e o limite do servidor web (`client_max_body_size` no nginx) precisam passar de `video_max_mb` (80 MB) em `config/site.php`.
 - `php artisan schedule:run` a cada minuto: apaga acessos antigos (`ANALYTICS_RETENTION_DAYS`) e registros vencidos.
-- `docker-compose-prod.yml`, `scripts/` e `docs/migracao-digitalocean.md` vieram do projeto anterior e ainda precisam ser revistos antes do primeiro deploy.

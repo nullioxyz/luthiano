@@ -14,7 +14,6 @@ O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas
 - As páginas públicas (home, acervo, peça, sobre, serviços, vídeos) já usam o visual de `../template`, no tema escuro.
 - O site público lê o banco (`CatalogService`), ou seja, o que está no painel. `CATALOG_DEMO=true` troca isso pelo conteúdo fixo de `database/data/catalog.php`, sem gravar nada.
 - `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e textos de Sobre, Luthier e Serviços). Peças e textos da oficina vêm do PDF; os serviços ainda precisam ser confirmados com o dono. Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Fora do ambiente local, a senha dessas contas precisa vir do `.env`.
-- Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 
 Itens marcados **[planejado]** ainda não existem no código. Atualize este arquivo quando passarem a existir.
@@ -117,11 +116,13 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 - `migrate:fresh`, `migrate:refresh`, `db:wipe`, `DROP` e `TRUNCATE` só com confirmação do Rafael. Os testes recriam apenas o `testing`.
 - Antes de remover ou alterar uma tabela, procure os usos em models, controllers, requests, rotas, seeders, telas e testes.
 
-## Infra [planejado]
+## Infra
 
-- Aplicação em container num droplet da DigitalOcean. O `docker/Dockerfile` atual é o do Sail, só para desenvolvimento.
+- Droplet da DigitalOcean com Apache, PHP-FPM 8.3 e MySQL, sem container. O Docker (Sail) é só para desenvolvimento.
 - Precisa de `queue:work` ligado e de `schedule:run` a cada minuto (acessos são apagados após `ANALYTICS_RETENTION_DAYS`, 180 por padrão).
-- Deploy por GitHub Actions. Ainda não há workflow no repositório.
+- Deploy por GitHub Actions, só pelo botão e só da `main` (`../.github/workflows/deploy.yml`): testa, empacota e envia por SSH; `scripts/deploy-laravel-remote.sh` troca o link `current` e volta à versão anterior se o site não responder. Configuração do servidor em `scripts/server`, passo a passo em `docs/deploy.md`.
+- [planejado] Backup automático do banco e das fotos.
+- Migration precisa funcionar com a versão anterior do código, porque roda antes da troca e não é desfeita.
 - Mídias no DigitalOcean Spaces, no disco `spaces`, em bucket compartilhado com outros projetos: grave e apague **somente** dentro da pasta deste projeto (`MEDIA_PREFIX` na media-library).
 - Variáveis: `DO_SPACE_KEY`, `DO_SPACE_SECRET`, `DO_SPACE_REGION`, `DO_SPACE_BUCKET`, `DO_SPACE_ENDPOINT`, `DO_SPACE_URL`, `MEDIA_DISK`, `MEDIA_PREFIX`.
 - Uma instância isolada por cliente: nome, WhatsApp, endereço e textos ficam em configuração ou no banco, nunca fixos no código.
