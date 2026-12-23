@@ -10,6 +10,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -128,9 +129,7 @@ class SendMetaConversionJobTest extends TestCase
         $this->assertSame('retrying', MetaConversionDelivery::query()->firstOrFail()->status);
     }
 
-    /**
-     * @dataProvider throttlingErrorCodes
-     */
+    #[DataProvider('throttlingErrorCodes')]
     public function test_it_retries_throttling_reported_as_http_400(int $code): void
     {
         $exception = new RequestException(new Response(new \GuzzleHttp\Psr7\Response(400, [], json_encode([

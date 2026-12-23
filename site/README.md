@@ -37,13 +37,14 @@ No `.env`, use `SITE_THEME=novo-cliente`. Depois de trocar o tema, rode `npm run
 | Nome, logos, fotos fixas, textos, botões e mensagens do WhatsApp | `theme.js` |
 | Cores e fontes | `tokens.css` (as seis cores de base ficam no topo e os outros tons são calculados a partir delas) |
 | Imagens e arquivos de fonte | `images/` e `fonts/` |
+| Ícone da aba do navegador | `public/favicon.ico` (16, 32 e 48px), `public/icon-192.png` e `public/apple-touch-icon.png` (180px) |
 | Aparência dos blocos | `theme.css` |
 | Cabeçalho e rodapé | `Layout.jsx` e `Components/` |
 | Estrutura das páginas | `Pages/Site/` |
 
 Para um cliente parecido, os três primeiros bastam. Para um visual novo, reescreva o resto da pasta: nada fora dela precisa mudar.
 
-O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `theme.css` e as páginas `Home`, `Catalog`, `Product`, `ProductNotFound`, `About`, `Services`, `Videos` e `VideoPlayer` em `Pages/Site`. O teste `ThemeTest` confere os arquivos.
+O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `theme.css` e as páginas `Home`, `Catalog`, `Product`, `ProductNotFound`, `NotFound`, `About`, `Services`, `Videos` e `VideoPlayer` em `Pages/Site`. O teste `ThemeTest` confere os arquivos.
 
 ### 3. Ajuste a configuração
 

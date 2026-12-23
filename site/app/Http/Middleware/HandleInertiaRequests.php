@@ -34,6 +34,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'facebookEnabled' => config('services.facebook.pixel_enabled') || config('services.facebook.capi_enabled'),
             'itemName' => config('site.item'),
             'flash' => [
                 'success' => $request->session()->get('success'),

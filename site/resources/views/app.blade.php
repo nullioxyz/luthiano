@@ -36,6 +36,9 @@
     <title inertia>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
     <meta name="robots" content="{{ $isAdmin ? 'noindex,nofollow' : 'index,follow' }}">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="canonical" href="{{ url()->current() }}">
 
     <meta property="og:site_name" content="{{ $siteName }}">

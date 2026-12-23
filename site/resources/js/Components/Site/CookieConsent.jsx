@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { updateConsent } from '@/tracking';
-import { onOpenCookiePreferences, readConsent, trackingEnabled } from '@/tracking/consent';
+import { onOpenCookiePreferences, readConsent, trackingConfig, trackingEnabled } from '@/tracking/consent';
 
 /** Aviso de cookies. O comportamento é o mesmo em todo tema; as classes `cookies*` ficam no CSS dele. */
 export default function CookieConsent() {
@@ -15,6 +15,10 @@ export default function CookieConsent() {
   }), []);
 
   if (!open) return null;
+
+  // O aviso só cita, e só pede permissão para, o que está ligado no .env.
+  const { gaMeasurementId, metaPixelId, metaEventsUrl } = trackingConfig();
+  const marketing = Boolean(metaPixelId || metaEventsUrl);
 
   const save = (next) => {
     updateConsent(next);
@@ -33,19 +37,20 @@ export default function CookieConsent() {
         <h2>Privacidade e cookies</h2>
         <p>
           Usamos cookies essenciais para o site funcionar. Com a sua permissão, também medimos os acessos
-          e os resultados dos anúncios, com Google Analytics e Facebook.
+          {marketing && ' e os resultados dos anúncios'}
+          {(gaMeasurementId || marketing) && `, com ${[gaMeasurementId && 'Google Analytics', marketing && 'Facebook'].filter(Boolean).join(' e ')}`}.
         </p>
         <div className="cookies__acoes">
-          <button type="button" className="principal" onClick={() => save({ analytics: true, marketing: true })}>Aceitar tudo</button>
+          <button type="button" className="principal" onClick={() => save({ analytics: true, marketing })}>Aceitar tudo</button>
           <button type="button" onClick={() => save({ analytics: false, marketing: false })}>Recusar opcionais</button>
           <button type="button" aria-expanded={custom} onClick={() => setCustom(!custom)}>Personalizar</button>
         </div>
         {custom && (
           <div className="cookies__opcoes">
             {option('analytics', 'Medição de acessos (página, aparelho, IP, cidade e retorno)')}
-            {option('marketing', 'Anúncios (Facebook)')}
+            {marketing && option('marketing', 'Anúncios (Facebook)')}
             <div className="cookies__acoes">
-              <button type="button" className="principal" onClick={() => save(choice)}>Salvar preferências</button>
+              <button type="button" className="principal" onClick={() => save({ ...choice, marketing: marketing && choice.marketing })}>Salvar preferências</button>
             </div>
           </div>
         )}

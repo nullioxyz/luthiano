@@ -37,6 +37,12 @@ export const catalog = {
   },
 };
 
+export const notFound = {
+  title: 'Essa página não existe.',
+  text: 'O endereço pode ter mudado ou ter sido digitado errado. O acervo continua por aqui.',
+  home: 'Ir para o início',
+};
+
 export const product = {
   buy: 'Quero comprar agora',
   visit: 'Agendar para testar',

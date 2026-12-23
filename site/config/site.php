@@ -18,6 +18,7 @@ return [
     'titles' => [
         'catalog' => 'Acervo',
         'not_found' => 'Peça não encontrada',
+        'page_not_found' => 'Página não encontrada',
     ],
 
     // Páginas além do catálogo: endereço, nome no menu e descrição para buscadores.

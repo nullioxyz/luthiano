@@ -2,8 +2,11 @@
 
 namespace App\Exceptions;
 
+use App\Services\CatalogService;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Throwable;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class Handler extends ExceptionHandler
 {
@@ -23,8 +26,16 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        // Página 404 com o visual do site. Painel, arquivos e chamadas de dados ficam com a resposta padrão.
+        $this->renderable(function (NotFoundHttpException $error, Request $request) {
+            if (! $request->isMethod('GET') || $request->expectsJson() || $request->is('gestao', 'gestao/*', 'media/*', 'build/*', 'images/*')) {
+                return null;
+            }
+
+            return Inertia::render('Site/NotFound', [
+                ...app(CatalogService::class)->layout(),
+                'meta_title' => config('site.titles.page_not_found'),
+            ])->toResponse($request)->setStatusCode(404);
         });
     }
 }

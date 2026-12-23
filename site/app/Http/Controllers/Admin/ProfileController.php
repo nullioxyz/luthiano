@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
@@ -43,10 +44,12 @@ class ProfileController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        // Não há tela de cadastro: sem nenhuma conta, ninguém mais entraria no painel.
-        if (User::count() === 1) {
+        // Sem suporte técnico, ninguém mais criaria contas nem senhas provisórias.
+        $last = User::count() === 1 || ($request->user()->isSuperAdmin() && User::where('role', UserRole::SuperAdmin)->count() === 1);
+
+        if ($last) {
             throw ValidationException::withMessages([
-                'password' => 'Esta é a única conta do painel. Crie outra antes de excluir esta.',
+                'password' => 'Sem esta conta, ninguém mais cuidaria dos acessos ao painel. Crie outra antes de excluir esta.',
             ]);
         }
 

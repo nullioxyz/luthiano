@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QueueMonitorController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Site\AnalyticsController;
 use App\Http\Controllers\Site\CatalogController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MetaTrackingController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +38,7 @@ Route::get(config('site.pages.videos.path').'/lote/{ids}', [PageController::clas
     ->middleware('throttle:120,1')
     ->name('site.videos.batch');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
+Route::get('/robots.txt', RobotsController::class)->name('robots.txt');
 Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
 
 Route::post('/analytics/collect', [AnalyticsController::class, 'collect'])
@@ -51,15 +54,22 @@ Route::prefix('gestao')->group(function () {
         return redirect()->route('login');
     });
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware('auth')
-        ->name('dashboard');
-
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'auth.session', 'password.definitive'])->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/analytics', [AdminAnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/analytics/metrics', [AdminAnalyticsController::class, 'metrics'])->name('analytics.metrics');
 
         Route::middleware('can:super-admin')->group(function () {
+            Route::prefix('users')->group(function () {
+                Route::get('/', [UserController::class, 'index'])->name('user.index');
+                Route::get('/create', [UserController::class, 'create'])->name('user.create');
+                Route::post('/store', [UserController::class, 'store'])->name('user.store');
+                Route::get('/edit/{user}', [UserController::class, 'edit'])->name('user.edit');
+                Route::post('/save/{user}', [UserController::class, 'update'])->name('user.update');
+                Route::post('/reset-password/{user}', [UserController::class, 'resetPassword'])->name('user.reset-password');
+                Route::delete('/delete/{user}', [UserController::class, 'destroy'])->name('user.delete');
+            });
+
             Route::get('/queue-monitor', [QueueMonitorController::class, 'index'])->name('queue-monitor.index');
             Route::get('/queue-monitor/data', [QueueMonitorController::class, 'data'])->name('queue-monitor.data');
             Route::get('/meta-deliveries', [MetaDeliveryController::class, 'index'])->name('meta-deliveries.index');
@@ -119,3 +129,6 @@ Route::prefix('gestao')->group(function () {
 
     require __DIR__.'/auth.php';
 });
+
+// Endereço desconhecido passa pelo grupo web, para a página 404 ter sessão e dados do site.
+Route::fallback(fn () => abort(404));

@@ -134,6 +134,23 @@ class PublicSiteTest extends TestCase
         }
     }
 
+    public function test_unknown_address_shows_the_site_404_page(): void
+    {
+        Product::factory()->create();
+
+        $this->get('/nao-existe')->assertNotFound()
+            ->assertSee('Página não encontrada', false)
+            ->assertInertia(fn (Assert $page) => $page->component('Site/NotFound')->has('navigation', 1)->has('itemName'));
+        $this->get('/sobre')->assertNotFound()->assertInertia(fn (Assert $page) => $page->component('Site/NotFound'));
+        $this->getJson('/nao-existe')->assertNotFound()->assertJsonStructure(['message']);
+        $this->get('/gestao/nao-existe')->assertNotFound()->assertDontSee('data-page', false);
+    }
+
+    public function test_robots_points_to_the_full_sitemap_address(): void
+    {
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.route('sitemap.xml'), false);
+    }
+
     public function test_sitemap_lists_only_public_pages(): void
     {
         $active = Product::factory()->create();

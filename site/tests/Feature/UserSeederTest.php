@@ -79,7 +79,7 @@ class UserSeederTest extends TestCase
 
     public function test_technical_screens_are_only_for_the_super_admin(): void
     {
-        $routes = ['queue-monitor.index', 'queue-monitor.data', 'meta-deliveries.index', 'meta-deliveries.data'];
+        $routes = ['user.index', 'user.create', 'queue-monitor.index', 'queue-monitor.data', 'meta-deliveries.index', 'meta-deliveries.data'];
 
         $this->actingAs(User::factory()->create());
         foreach ($routes as $name) {

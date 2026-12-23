@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
@@ -22,7 +23,10 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Telas técnicas: fila de envios e eventos do Facebook.
+        // Sessão derrubada pela troca de senha volta para o login.
+        AuthenticateSession::redirectUsing(fn () => route('login'));
+
+        // Contas do painel e telas técnicas: fila de envios e eventos do Facebook.
         Gate::define('super-admin', fn (User $user) => $user->isSuperAdmin());
     }
 }

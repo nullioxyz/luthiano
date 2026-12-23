@@ -3,11 +3,11 @@ import { TrashIcon } from '@heroicons/react/24/solid';
 import { router } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 
-export default function DeleteButton ({ deleteUrl, compact = false, label = 'Excluir' }) {
+export default function DeleteButton ({ deleteUrl, compact = false, label = 'Excluir', text = 'Ele sai do site e do painel.' }) {
   const handleDelete = () => {
     Swal.fire({
       title: "Excluir este registro?",
-      text: "Ele sai do site e do painel.",
+      text,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#b91c1c",

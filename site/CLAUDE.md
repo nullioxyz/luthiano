@@ -13,7 +13,7 @@ O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas
 - O admin funciona para peças, categorias, vídeos, conteúdo do site e configurações.
 - As páginas públicas (home, acervo, peça, sobre, serviços, vídeos) já usam o visual de `../template`, no tema escuro.
 - O site público lê o banco (`CatalogService`), ou seja, o que está no painel. `CATALOG_DEMO=true` troca isso pelo conteúdo fixo de `database/data/catalog.php`, sem gravar nada.
-- `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e textos de Sobre, Luthier e Serviços). Peças e textos da oficina vêm do PDF; os serviços ainda precisam ser confirmados com o dono. Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Não há tela de cadastro de contas; fora do ambiente local, a senha precisa vir do `.env`.
+- `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e textos de Sobre, Luthier e Serviços). Peças e textos da oficina vêm do PDF; os serviços ainda precisam ser confirmados com o dono. Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Fora do ambiente local, a senha dessas contas precisa vir do `.env`.
 - Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 
@@ -21,10 +21,10 @@ Itens marcados **[planejado]** ainda não existem no código. Atualize este arqu
 
 ## Stack
 
-- PHP 8.3 no container (`^8.2` no composer), Laravel 10, MySQL 8
-- Inertia (`inertia-laravel` 0.6, `@inertiajs/react` 1), React 18 em JSX, Vite 5, Tailwind 3
-- spatie/laravel-medialibrary 11, spatie/laravel-sluggable 3, Ziggy 2, Sanctum 3
-- PHPUnit 10, Pint
+- PHP 8.3, Laravel 13 (correções até março de 2028), MySQL 8. O projeto mantém a estrutura antiga, com `app/Http/Kernel.php` e `app/Exceptions/Handler.php`
+- Inertia (`inertia-laravel` 2, `@inertiajs/react` 1), React 18 em JSX, Vite 5, Tailwind 3
+- spatie/laravel-medialibrary 11, spatie/laravel-sluggable 3, Ziggy 2
+- PHPUnit 12, Pint
 
 ## Comandos
 
@@ -87,9 +87,11 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
   - São servidas por `/media/{uuid}`; não dependem de `storage:link`.
   - Vídeo não passa pela fila nem é convertido no servidor (o droplet previsto tem 1 GB). O navegador de quem envia reduz para 720p em H.264 (`helpers/compressVideo.js`, com a mediabunny, baixada só nessa hora) e tira a capa (`helpers/video.js`); se ele não conseguir, o arquivo segue como está. `FileController` redireciona para o Spaces; no disco local, entrega em trechos.
   - Model com foto precisa ordenar a relação `media()` por `order_column`: a primeira é a capa.
-- **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também vê a fila de envios e os eventos do Facebook (`can:super-admin`). `role` não é preenchível em massa.
+- **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também cuida das contas (`/gestao/users`) e vê a fila de envios e os eventos do Facebook (`can:super-admin`). `role` e `must_change_password` não são preenchíveis em massa.
+- **Senhas**: não há recuperação por e-mail. O super admin cria uma senha provisória (`User::setTemporaryPassword()`), mostrada uma vez; no próximo acesso, `EnsurePasswordIsDefinitive` obriga a escolher outra. Trocar a senha derruba as sessões abertas (`auth.session`).
 - **Datas**: fuso `America/Campo_Grande`. Data que vem do navegador chega em UTC e precisa ser convertida antes de salvar.
 
+- **Google Analytics e Facebook**: desligados por enquanto (`GA_ENABLED`, `FACEBOOK_*_ENABLED`), sem credenciais. O código fica pronto; o aviso de cookies e o menu do painel só citam o que está ligado. O painel próprio de visitas continua.
 - **Facebook (Meta)**: `meta_conversion_deliveries` guarda o status dos eventos enviados. O Lead é o clique no botão do WhatsApp (`resources/js/tracking` → `/meta/events`; ver `docs/meta-tracking.md`), só com consentimento de marketing. Não guarda dados pessoais. Use `Components/Site/WhatsappLink` para o clique ser contado.
 
 ## Regras
@@ -104,7 +106,8 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 - `sitemap.xml` só com páginas públicas (`SitemapController`).
 - [planejado] Dados estruturados (JSON-LD) de produto e do negócio local.
 - [planejado] Conteúdo principal no HTML inicial. Não há SSR hoje: o corpo da página só aparece depois do JavaScript.
-- [planejado] URL absoluta do sitemap em `public/robots.txt`; hoje é relativa.
+- `/robots.txt` é rota (`RobotsController`), com o endereço completo do sitemap.
+- Endereço desconhecido mostra `Site/NotFound`, do tema, com status 404 (`app/Exceptions/Handler.php`).
 
 **Fora do índice.** Admin, login e qualquer página interna levam `noindex,nofollow`. Não dependa só do `robots.txt`: bloquear o rastreio impede o buscador de ler o `noindex`.
 
@@ -118,7 +121,6 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 
 - Aplicação em container num droplet da DigitalOcean. O `docker/Dockerfile` atual é o do Sail, só para desenvolvimento.
 - Precisa de `queue:work` ligado e de `schedule:run` a cada minuto (acessos são apagados após `ANALYTICS_RETENTION_DAYS`, 180 por padrão).
-- Laravel 10 não recebe mais correções de segurança. A atualização de versão deve vir antes de publicar.
 - Deploy por GitHub Actions. Ainda não há workflow no repositório.
 - Mídias no DigitalOcean Spaces, no disco `spaces`, em bucket compartilhado com outros projetos: grave e apague **somente** dentro da pasta deste projeto (`MEDIA_PREFIX` na media-library).
 - Variáveis: `DO_SPACE_KEY`, `DO_SPACE_SECRET`, `DO_SPACE_REGION`, `DO_SPACE_BUCKET`, `DO_SPACE_ENDPOINT`, `DO_SPACE_URL`, `MEDIA_DISK`, `MEDIA_PREFIX`.

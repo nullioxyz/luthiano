@@ -10,6 +10,7 @@ import {
   HomeIcon,
   PaperAirplaneIcon,
   QueueListIcon,
+  UsersIcon,
   VideoCameraIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -23,8 +24,9 @@ import useItemName from '@/hooks/useItemName';
 const navigation = [
   { name: 'Início', routeName: 'dashboard', match: 'dashboard', icon: HomeIcon },
   { name: 'Visitas', routeName: 'analytics.index', match: 'analytics.*', icon: ChartBarSquareIcon },
+  { name: 'Contas', routeName: 'user.index', match: 'user.*', icon: UsersIcon, superAdmin: true },
   { name: 'Fila de envios', routeName: 'queue-monitor.index', match: 'queue-monitor.*', icon: QueueListIcon, superAdmin: true },
-  { name: 'Eventos do Facebook', routeName: 'meta-deliveries.index', match: 'meta-deliveries.*', icon: PaperAirplaneIcon, superAdmin: true },
+  { name: 'Eventos do Facebook', routeName: 'meta-deliveries.index', match: 'meta-deliveries.*', icon: PaperAirplaneIcon, superAdmin: true, facebook: true },
   { name: 'Conteúdo do site', routeName: 'institucional.index', match: 'institucional.*', icon: BuildingOffice2Icon },
   { name: 'Vídeos', routeName: 'video.index', match: 'video.*', icon: VideoCameraIcon },
   { name: 'Categorias', routeName: 'category.index', match: 'category.*', icon: FolderIcon },
@@ -33,10 +35,11 @@ const navigation = [
 ];
 
 function SidebarLinks({ onNavigate }) {
-  const { auth } = usePage().props;
+  const { auth, facebookEnabled } = usePage().props;
   const { Plural } = useItemName();
   const items = navigation
     .filter((item) => !item.superAdmin || auth.user.role === 'super_admin')
+    .filter((item) => !item.facebook || facebookEnabled)
     .map((item) => ({ ...item, name: item.name ?? Plural }));
 
   return (
@@ -89,6 +92,7 @@ export default function Authenticated({ user, header, children }) {
     const [prefix, action] = currentRouteName.split('.');
     const sectionMap = {
       dashboard: 'Início',
+      user: 'Contas',
       video: 'Vídeos',
       analytics: 'Visitas',
       'queue-monitor': 'Fila de envios',
