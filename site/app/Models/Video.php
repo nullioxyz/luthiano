@@ -42,6 +42,13 @@ class Video extends Model implements HasMedia
         static::addGlobalScope('videos', fn (Builder $query) => $query->where('section', self::SECTION));
     }
 
+    /** No ar e com o arquivo: sem ele, não há o que mostrar. */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('active', true)
+            ->whereHas('media', fn (Builder $media) => $media->where('collection_name', self::FILE_COLLECTION));
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection(self::MEDIA_COLLECTION)->singleFile();

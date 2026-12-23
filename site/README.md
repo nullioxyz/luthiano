@@ -76,7 +76,7 @@ WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descri�
 | `Product` | `product` com fotos, ficha técnica e condições, e sugestões |
 | `About` | `sections` com `about` e `luthier` |
 | `Services` | `services` |
-| `Videos` e `VideoPlayer` | `videos`, do mais novo para o mais antigo, com `file` e `cover` |
+| `Videos` e `VideoPlayer` | `ids` de todos, do mais novo para o mais antigo, e os primeiros `videos`, com `file` e `cover`; o hook `useVideos` busca os outros |
 
 Use `Components/Site/WhatsappLink` nos botões de contato, para o clique ser contado, e `Components/Site/CookieConsent` no layout. A medição de acessos funciona sozinha.
 

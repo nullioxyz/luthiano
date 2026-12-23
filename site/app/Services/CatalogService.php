@@ -16,8 +16,6 @@ class CatalogService
 
     private ?Collection $sections = null;
 
-    private ?Collection $videos = null;
-
     /** O que o cabeçalho e o rodapé de toda página pública usam. */
     public function layout(): array
     {
@@ -35,13 +33,26 @@ class CatalogService
         return $this->sections ??= Institucional::active()->with('media')->get()->toBase()->groupBy('section');
     }
 
-    /** Vídeos no ar, do mais novo para o mais antigo. Sem o arquivo, não há o que mostrar. */
-    public function videos(): Collection
+    /** Endereço (slug) de cada vídeo no ar, por id, do mais novo para o mais antigo. */
+    public function videoSlugs(): Collection
     {
-        return $this->videos ??= Video::where('active', true)->with('media')->latest('id')->get()->toBase()
-            ->map->summary()
-            ->filter(fn (array $video) => $video['file'])
-            ->values();
+        return Video::published()->latest('id')->pluck('slug', 'id');
+    }
+
+    /**
+     * Os vídeos pedidos, na ordem da página. A lista pode ser longa: peça só os que vão aparecer.
+     *
+     * @param  iterable<int, int>  $ids
+     */
+    public function videos(iterable $ids): Collection
+    {
+        return Video::published()->whereKey(collect($ids)->all())->with('media')->latest('id')->get()
+            ->toBase()->map->summary();
+    }
+
+    public function hasVideos(): bool
+    {
+        return Video::published()->exists();
     }
 
     /** Links das páginas que têm conteúdo, na ordem de config('site.pages'). */
@@ -50,7 +61,7 @@ class CatalogService
         $filled = [
             'about' => $this->sections()->hasAny(['about', 'luthier']),
             'services' => $this->sections()->has('service'),
-            'videos' => $this->videos()->isNotEmpty(),
+            'videos' => $this->hasVideos(),
         ];
 
         return collect(config('site.pages'))

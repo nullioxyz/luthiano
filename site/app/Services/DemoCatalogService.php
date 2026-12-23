@@ -38,9 +38,19 @@ class DemoCatalogService extends CatalogService
     }
 
     /** O arquivo de dados não tem vídeos. */
-    public function videos(): Collection
+    public function videoSlugs(): Collection
     {
         return collect();
+    }
+
+    public function videos(iterable $ids): Collection
+    {
+        return collect();
+    }
+
+    public function hasVideos(): bool
+    {
+        return false;
     }
 
     protected function loadCategories(): Collection

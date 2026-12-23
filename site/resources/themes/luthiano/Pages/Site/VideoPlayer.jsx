@@ -4,11 +4,13 @@ import Icon from '@theme/Components/Icon';
 import CookieConsent from '@/Components/Site/CookieConsent';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
 import { fileUrl } from '@/helpers/images';
+import { visit } from '@/helpers/videoList';
+import useVideos from '@/hooks/useVideos';
 import { messages, videos as texts } from '@theme/theme';
 
 const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-function Reel({ video, site, active, near, muted, onBlocked }) {
+function Reel({ video, site, active, muted, onBlocked }) {
   const player = useRef(null);
   const [paused, setPaused] = useState(true);
   const [open, setOpen] = useState(false);
@@ -34,12 +36,11 @@ function Reel({ video, site, active, near, muted, onBlocked }) {
   const toggle = () => (player.current.paused ? play() : player.current.pause());
 
   return (
-    <article className="reel" data-slug={video.slug} aria-label={video.title} inert={active ? undefined : ''}>
+    <>
       <video
         ref={player}
-        // Só o vídeo aberto e os vizinhos são baixados.
-        src={near ? fileUrl(video.file.uuid) : undefined}
-        poster={near && video.cover ? fileUrl(video.cover.uuid, { size: 'md' }) : undefined}
+        src={fileUrl(video.file.uuid)}
+        poster={video.cover ? fileUrl(video.cover.uuid, { size: 'md' }) : undefined}
         preload={active ? 'auto' : 'metadata'}
         muted={muted}
         loop
@@ -59,17 +60,21 @@ function Reel({ video, site, active, near, muted, onBlocked }) {
           <Icon name="chat" />{texts.button}
         </WhatsappLink>
       </div>
-    </article>
+    </>
   );
 }
 
-/** Vídeos em tela cheia, um por vez, rolando para baixo. */
-export default function VideoPlayer({ site, videos }) {
+/**
+ * Vídeos em tela cheia, um por vez, rolando para os dois lados. Todos têm lugar na lista desde o
+ * começo, vazio; os dados chegam quando a pessoa se aproxima, e a rolagem nunca salta.
+ */
+export default function VideoPlayer({ site, ids, videos: initial }) {
+  const { loaded, load, failed } = useVideos(ids, initial);
   // O endereço acompanha a rolagem, então vale mais que o vídeo com que a página abriu.
   const { url } = usePage();
   const [index, setIndex] = useState(() => {
     const slug = url.split(/[?#]/)[0].split('/').pop();
-    return Math.max(0, videos.findIndex((video) => video.slug === slug));
+    return Math.max(0, ids.indexOf(Object.values(loaded).find((video) => video?.slug === slug)?.id));
   });
   const [muted, setMuted] = useState(false);
   const list = useRef(null);
@@ -94,11 +99,20 @@ export default function VideoPlayer({ site, videos }) {
   }, []);
 
   useEffect(() => {
-    const address = route('site.video', videos[index].slug, false);
+    load(index - 3, index + 5);
+  }, [index, load]);
+
+  const current = loaded[ids[index]];
+
+  useEffect(() => {
+    if (!current) return;
+    const address = route('site.video', current.slug, false);
     if (window.location.pathname !== address) {
-      window.history.replaceState({ ...window.history.state, url: address }, '', address);
+      const { state } = window.history;
+      // Com o vídeo nas props, voltar para cá pelo navegador abre no lugar certo.
+      window.history.replaceState({ ...state, url: address, props: { ...state.props, videos: [current] } }, '', address);
     }
-  }, [index, videos]);
+  }, [current]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -111,30 +125,40 @@ export default function VideoPlayer({ site, videos }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [go, index]);
 
+  const back = () => {
+    if (!visit.fromGrid) return true;
+    window.history.back();
+    return false;
+  };
+
   return (
     <>
-      <Head title={videos[index].title} />
+      <Head title={current?.title ?? texts.title} />
       <main className="reels">
         <div className="reels__lista" ref={list}>
-          {videos.map((video, position) => (
-            <Reel
-              key={video.id}
-              video={video}
-              site={site}
-              active={position === index}
-              near={Math.abs(position - index) <= 1}
-              muted={muted}
-              onBlocked={mute}
-            />
-          ))}
+          {ids.map((id, position) => {
+            const near = Math.abs(position - index) <= 1;
+            const video = loaded[id];
+
+            return (
+              <article key={id} className="reel" aria-label={video?.title} inert={position === index ? undefined : ''}>
+                {near && video && <Reel video={video} site={site} active={position === index} muted={muted} onBlocked={mute} />}
+                {position === index && !video && (failed || video === null) && (
+                  <button type="button" className="btn btn--linha" onClick={() => (failed ? load(index, index + 5) : go(index + 1))}>
+                    {failed ? texts.retry : texts.next}
+                  </button>
+                )}
+              </article>
+            );
+          })}
         </div>
-        <Link className="seta reels__voltar" href={route('site.videos')} aria-label={texts.back}><Icon name="left" /></Link>
+        <Link className="seta reels__voltar" href={route('site.videos')} onBefore={back} aria-label={texts.back}><Icon name="left" /></Link>
         <button type="button" className="seta reels__som" onClick={() => setMuted(!muted)} aria-label={muted ? texts.soundOn : texts.soundOff}>
           <Icon name={muted ? 'muted' : 'sound'} />
         </button>
         <div className="reels__passos">
           <button type="button" className="seta" disabled={index === 0} onClick={() => go(index - 1)} aria-label={texts.previous}><Icon name="up" /></button>
-          <button type="button" className="seta" disabled={index === videos.length - 1} onClick={() => go(index + 1)} aria-label={texts.next}><Icon name="down" /></button>
+          <button type="button" className="seta" disabled={index === ids.length - 1} onClick={() => go(index + 1)} aria-label={texts.next}><Icon name="down" /></button>
         </div>
       </main>
       <CookieConsent />

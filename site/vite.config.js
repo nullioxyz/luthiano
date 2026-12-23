@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return undefined;
+            // Baixada só na hora de reduzir um vídeo (helpers/compressVideo.js).
+            if (id.includes('/mediabunny/')) return 'video';
             // Só o painel usa estes; separados, o site público não os baixa.
             if (/@hello-pangea|sweetalert2|@headlessui|@heroicons|redux/.test(id)) return 'vendor-painel';
 

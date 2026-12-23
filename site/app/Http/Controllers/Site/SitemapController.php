@@ -13,7 +13,7 @@ class SitemapController extends Controller
     {
         $urls = collect([['loc' => route('home.index')], ['loc' => route('site.catalog')]])
             ->concat($catalog->pages()->map(fn (array $page) => ['loc' => url($page['url'])]))
-            ->concat($catalog->videos()->map(fn (array $video) => ['loc' => route('site.video', $video['slug'])]))
+            ->concat($catalog->videoSlugs()->map(fn (string $slug) => ['loc' => route('site.video', $slug)]))
             ->concat($catalog->products()->map(fn (Product $product) => [
                 'loc' => route('site.product', $product->slug),
                 'lastmod' => $product->updated_at?->toDateString(),

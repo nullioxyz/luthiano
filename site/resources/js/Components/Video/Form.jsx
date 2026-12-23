@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { FORM_ID } from '@/Components/Buttons/SaveButton';
 import FormCard from '@/Components/FormCard';
@@ -15,11 +16,17 @@ export default function Form({ video, maxMb }) {
     file: null,
     cover: null,
   });
+  // Porcentagem da redução do vídeo; null quando não há nenhuma em andamento.
+  const [preparing, setPreparing] = useState(null);
   const percentage = form.progress?.percentage;
 
   const submit = (event) => {
     event.preventDefault();
     if (form.processing) return;
+    if (preparing !== null) {
+      form.setError('file', 'Espere o vídeo terminar de ser preparado e salve de novo.');
+      return;
+    }
     form.post(video ? route('video.update', video.slug) : route('video.store'), {
       preserveScroll: true,
       forceFormData: true,
@@ -29,7 +36,7 @@ export default function Form({ video, maxMb }) {
 
   return (
     <form id={FORM_ID} onSubmit={submit} className="space-y-6">
-      <FileFields form={form} video={video} maxMb={maxMb} />
+      <FileFields form={form} video={video} maxMb={maxMb} progress={preparing} onProgress={setPreparing} />
       <FormCard title="Texto">
         <FormField form={form} name="title" label="Título" required maxLength={255} wide />
         <FormField form={form} name="description" label="Legenda (opcional)" multiline maxLength={2000} />

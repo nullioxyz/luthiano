@@ -27,6 +27,10 @@ Route::get(config('site.pages.about.path'), [PageController::class, 'about'])->n
 Route::get(config('site.pages.services.path'), [PageController::class, 'services'])->name('site.services');
 Route::get(config('site.pages.videos.path'), [PageController::class, 'videos'])->name('site.videos');
 Route::get(config('site.pages.videos.path').'/{slug}', [PageController::class, 'video'])->name('site.video');
+Route::get(config('site.pages.videos.path').'/lote/{ids}', [PageController::class, 'videoBatch'])
+    ->where('ids', '\d{1,10}(,\d{1,10})*')
+    ->middleware('throttle:120,1')
+    ->name('site.videos.batch');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
 Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
 

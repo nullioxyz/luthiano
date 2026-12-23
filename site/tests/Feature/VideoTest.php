@@ -57,6 +57,24 @@ class VideoTest extends TestCase
         $this->get(route('site.video', $hidden))->assertRedirect(route('site.videos'));
     }
 
+    public function test_the_pages_bring_the_first_videos_and_the_rest_comes_in_batches(): void
+    {
+        $ids = collect(range(1, 15))->map(fn () => $this->video()->id)->reverse()->values();
+        $hidden = $this->video(['active' => false]);
+        $middle = Video::find($ids[7]);
+
+        $this->get(route('site.videos'))->assertInertia(fn (Assert $page) => $page
+            ->where('ids', $ids)->has('videos', 12)->where('videos.11.id', $ids[11]));
+        $this->get(route('site.video', $middle))->assertInertia(fn (Assert $page) => $page
+            ->where('ids', $ids)->has('videos', 5)->where('videos.2.id', $middle->id));
+
+        $this->getJson(route('site.videos.batch', "{$ids[13]},{$ids[12]},{$hidden->id},999999"))
+            ->assertOk()->assertJsonCount(2)->assertJsonPath('0.id', $ids[12])->assertJsonPath('1.id', $ids[13]);
+        $this->getJson(route('site.videos.batch', $ids->implode(',')))->assertJsonCount(12);
+        $this->get('/na-bancada/lote/abc')->assertNotFound();
+        $this->assertSame(15, substr_count($this->get('/sitemap.xml')->getContent(), '/na-bancada/'));
+    }
+
     public function test_editing_keeps_the_file_and_replacing_removes_the_old_one(): void
     {
         $video = $this->video();

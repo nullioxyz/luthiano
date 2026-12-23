@@ -75,6 +75,7 @@ export const videos = {
   title: 'Na bancada.',
   text: 'Vídeos da oficina e dos instrumentos. Toque em um e role para ver os próximos.',
   empty: 'Os primeiros vídeos da oficina chegam em breve.',
+  retry: 'Carregar mais vídeos',
   button: 'Falar sobre este vídeo',
   back: 'Voltar para todos os vídeos',
   play: 'Tocar o vídeo',
