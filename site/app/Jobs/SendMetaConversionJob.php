@@ -2,11 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Services\Meta\MetaConversionsApiClient;
 use App\Models\MetaConversionDelivery;
+use App\Services\Meta\MetaConversionsApiClient;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
@@ -14,7 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-class SendMetaConversionJob implements ShouldQueue, ShouldBeUnique
+class SendMetaConversionJob implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -43,12 +43,12 @@ class SendMetaConversionJob implements ShouldQueue, ShouldBeUnique
 
     public function uniqueId(): string
     {
-        return ($this->event['event_name'] ?? 'unknown') . ':' . ($this->event['event_id'] ?? 'missing');
+        return ($this->event['event_name'] ?? 'unknown').':'.($this->event['event_id'] ?? 'missing');
     }
 
     public function handle(MetaConversionsApiClient $client): void
     {
-        if (!filter_var(config('services.facebook.capi_enabled'), FILTER_VALIDATE_BOOL)) {
+        if (! filter_var(config('services.facebook.capi_enabled'), FILTER_VALIDATE_BOOL)) {
             MetaConversionDelivery::query()->updateOrCreate(
                 ['event_id' => $this->event['event_id']],
                 [
@@ -211,11 +211,11 @@ class SendMetaConversionJob implements ShouldQueue, ShouldBeUnique
         $error = (array) $exception->response->json('error', []);
         $summary = array_filter([
             $exception::class,
-            'http_' . $exception->response->status(),
-            isset($error['code']) ? 'code_' . $error['code'] : null,
-            isset($error['error_subcode']) ? 'subcode_' . $error['error_subcode'] : null,
+            'http_'.$exception->response->status(),
+            isset($error['code']) ? 'code_'.$error['code'] : null,
+            isset($error['error_subcode']) ? 'subcode_'.$error['error_subcode'] : null,
             $this->redactCredentials($error['error_user_title'] ?? $error['message'] ?? null),
-            isset($error['fbtrace_id']) ? 'trace_' . $error['fbtrace_id'] : null,
+            isset($error['fbtrace_id']) ? 'trace_'.$error['fbtrace_id'] : null,
         ]);
 
         return mb_substr(implode(':', $summary), 0, 255);

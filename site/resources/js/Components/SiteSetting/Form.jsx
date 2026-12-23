@@ -32,7 +32,7 @@ export default function Form({ setting }) {
         <FormField form={form} name="hero_description" label="Texto breve" multiline />
       </FormCard>
       <FormCard title="Contato">
-        <FormField form={form} name="whatsapp" label="WhatsApp" type="tel" hint="Com 55 e DDD. Ex.: 55 67 99999-9999" />
+        <FormField form={form} name="whatsapp" label="WhatsApp" type="tel" hint="Com DDD. Ex.: (67) 99999-9999. O 55 do Brasil entra sozinho." />
         <FormField form={form} name="instagram" label="Instagram" hint="Ex.: @perfil" />
         <FormField form={form} name="address" label="Endereço" multiline />
         <FormField form={form} name="business_hours" label="Horário de funcionamento" multiline />

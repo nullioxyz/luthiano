@@ -16,14 +16,8 @@ class CategoryRepository extends BaseRepository
 
     public function toSelectCategories(): array
     {
-        $categories = [];
-        foreach ($this->getAll() as $category) {
-            $categories[] = [
-                'label' => $category->title,
-                'value' => $category->id,
-            ];
-        }
-
-        return $categories;
+        return $this->model->orderBy('order')->get()
+            ->map(fn (Category $category) => ['label' => $category->title, 'value' => $category->id])
+            ->all();
     }
 }

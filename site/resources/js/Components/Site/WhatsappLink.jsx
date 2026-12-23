@@ -1,5 +1,5 @@
 import { whatsappUrl } from '@/helpers/catalog';
-import { trackLeadConversion } from '@/helpers/tracking';
+import { trackLead } from '@/tracking';
 
 /** Todo link para o WhatsApp passa por aqui, para o clique ser contado como contato. */
 export default function WhatsappLink({ number, message, tracking = {}, children, ...props }) {
@@ -10,7 +10,7 @@ export default function WhatsappLink({ number, message, tracking = {}, children,
       href={whatsappUrl(number, message)}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackLeadConversion(tracking)}
+      onClick={() => trackLead(tracking)}
       {...props}
     >
       {children}

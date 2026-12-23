@@ -7,9 +7,7 @@ use RuntimeException;
 
 class MetaConversionsApiClient
 {
-    public function __construct(private readonly HttpFactory $http)
-    {
-    }
+    public function __construct(private readonly HttpFactory $http) {}
 
     public function send(array $event): array
     {

@@ -4,6 +4,8 @@ Catálogo de instrumentos da Luthiano, luthieria de Campo Grande/MS. O propriet�
 
 **Não é loja.** Sem carrinho, checkout ou pagamento online: o cliente experimenta o instrumento na oficina. "Quero comprar agora" e "Agendar para testar" abrem o WhatsApp com mensagem que cita a peça.
 
+**É também o modelo para outros clientes.** Tudo o que é da marca fica no tema (`resources/themes/<tema>`), no painel, no `.env` ou em `config/site.php`. O `README.md` tem o passo a passo de um cliente novo; mantenha-o em dia. Não escreva nome, texto ou cor de cliente em `app/` nem em `resources/js`.
+
 ## Estado atual (leia antes de mexer)
 
 O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas, portfólio, desenhos, temas, redes sociais e formulário de contato já foram removidos, com tabelas e telas. O site é só em português e o contato é só pelo WhatsApp.
@@ -12,7 +14,7 @@ O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas
 - As páginas públicas (home, acervo, peça) já usam o visual de `../template`, no tema escuro.
 - **O conteúdo delas ainda é fixo**: `CATALOG_DEMO=true` (padrão) faz `DemoCatalogService` ler `database/data/catalog.php`, com fotos em `public/images/catalogo`. O que se edita no admin só aparece no site com `CATALOG_DEMO=false`, que usa o `CatalogService` (banco). Quando o acervo real for cadastrado, apague o serviço, o arquivo de dados, a configuração e as fotos.
 - `artisan migrate --seed` cria as cinco categorias e as contas de acesso (`UserSeeder`, com dados de `config/accounts.php`). Não há tela de cadastro. Conta existente nunca é alterada; fora do ambiente local, a senha precisa vir do `.env`. As 34 peças ainda não estão no banco **[planejado]**; `database/data/catalog.php` já está no formato certo para um seeder.
-- Ainda herdados da Solztt: `README.md`, `docs/`, `scripts/deploy-laravel-remote.sh`, fontes em `resources/css/app.css` e imagens em `resources/js/Assets/Images` e `public/images`. Não use como referência.
+- Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 
 Itens marcados **[planejado]** ainda não existem no código. Atualize este arquivo quando passarem a existir.
@@ -39,16 +41,19 @@ O serviço da aplicação no `docker-compose.yml` se chama `luthiano`, não `lar
 
 ## Estrutura
 
-- `routes/web.php`: público (`/`, `/acervo`, `/acervo/{slug}`, `/media/{uuid}`, `/sitemap.xml`) e admin sob `/gestao`, com middleware `auth`; rotas de login em `routes/auth.php`.
+- `routes/web.php`: público (`/`, `/acervo`, `/acervo/{slug}`, `/media/{uuid}`, `/sitemap.xml`) e admin sob `/gestao`, com middleware `auth`; rotas de login em `routes/auth.php`. O `/acervo` vem de `SITE_CATALOG_PATH`: gere links com `route()`.
 - `app/Http/Controllers/{Site,Admin}`: controllers públicos e do admin.
 - `app/Http/Requests/Admin`: validação sempre em Form Request.
 - `app/Repositories/<Entidade>`: acesso a dados, herdando de `BaseRepository`.
 - `app/Services/CatalogService`: única porta de leitura das páginas públicas (configurações, categorias, peças da abertura, recentes, sugestões). Não consulte os models direto nos controllers de `Site`.
-- `app/Services`, `app/Strategies/Files`: regras de negócio e upload de mídia.
+- `app/Services/PhotoService`: envio, ordem e remoção de fotos de qualquer model.
+- `app/Services/Analytics`: `EventRecorder` grava os acessos e `MetricsService` monta os números do painel. Sem permissão de medição, só a escolha de cookies é gravada, sem IP nem identificação.
 - `app/Jobs`: upload de mídia e envio de eventos ao Facebook.
-- `resources/js/Components/Analytics/Panel.jsx`: painel de números usado por Início e Visitas.
-- `resources/js/Pages/Site`, `Components/Site`, `Layouts/Site`: páginas públicas. As demais pastas de `Pages` são do admin.
-- `resources/css/site.css`: estilo do site público, importado só por `SiteLayout`. `app.css` (Tailwind) é compartilhado, mas a tipografia dele vale só sob `body.admin`. Como o CSS do site é global, o link entre site e admin precisa recarregar a página (`<a>`, não `<Link>`).
+- `resources/js/Components/Analytics`: `Panel` (Início e Visitas), montado com `Cards` e `LatestEvents`.
+- `resources/themes/<tema>`: todo o site público. `theme.js` (marca, textos, mensagens do WhatsApp), `tokens.css` (cores e fontes), `theme.css`, `Layout.jsx`, `Components/`, `Pages/Site/`, `images/`, `fonts/`. Alias `@theme`; o tema ativo é `SITE_THEME`.
+- `resources/js`: painel e o que os temas compartilham (`helpers/`, `tracking/`, `Components/Site/WhatsappLink` e `CookieConsent`).
+- `resources/js/tracking`: painel próprio, Google Analytics e Facebook, sempre conforme a escolha de cookies.
+- `theme.css` só é carregado nas páginas públicas. `resources/css/app.css` (Tailwind) é compartilhado, mas a tipografia dele vale só sob `body.admin`. O link entre site e admin precisa recarregar a página (`<a>`, não `<Link>`).
 - `resources/js/Components/<Entidade>`: `Form`, `List`, `Table`, `TableRow`. Formulários do admin usam `FormCard`, `FormField`, `FormCheckbox` e `Files/PhotoFields`. Alias `@/` aponta para `resources/js`.
 - Tabelas de domínio têm nome no singular, com `$table` explícito no model.
 
@@ -56,7 +61,7 @@ O serviço da aplicação no `docker-compose.yml` se chama `luthiano`, não `lar
 
 `../template` é a vitrine estática em HTML, CSS e JS puro. Já foi convertida em React; use como referência visual.
 
-- Home: a abertura é um carrossel (`Components/Site/HeroCarousel`): o primeiro slide vem do hero de `index.html` e os das peças partem de `home-b.html`, com o texto fora da foto. A faixa "Chegaram agora" vem de `home-c.html`; a grade "No acervo agora", de `index.html`.
+- Home: a abertura é um carrossel (`HeroCarousel`, no tema): o primeiro slide vem do hero de `index.html` e os das peças partem de `home-b.html`, com o texto fora da foto. A faixa "Chegaram agora" vem de `home-c.html`; a grade "No acervo agora", de `index.html`.
 - `produto.html` (detalhe) e `estilo.css` (tokens de cor, temas claro e escuro).
 - `dados.js`: as 34 peças reais, com ficha técnica, selos, preço e vendido.
 - `PRODUCT.md`: marca, voz, condições comerciais e princípios. Leia antes de escrever textos. Não invente depoimentos, números nem prazos.
@@ -72,15 +77,15 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 - **Condições de pagamento**: padrão em `site_setting`, com ajuste opcional por produto (`max_installments`, `payment_note`). Leia sempre por `Product::paymentTerms()`.
 - **Categoria** (`category`): Guitarras, Baixos, Violões & cia, Amplificadores, Pedais.
 - **Configurações** (`site_setting`): registro único, lido por `SiteSetting::current()`. SEO padrão, texto do hero, WhatsApp, Instagram, endereço, horário, condições e garantia.
-- **Sobre, Serviços e Luthier** (`institucional`): separados por `section` (`about`, `service`, `luthier`). O luthier usa `description` e `description_secondary`. Busque com `Institucional::section()`.
-- **Imagens**: sempre media-library, com a trait `MediaConvertions` e a constante `MEDIA_COLLECTION` do model. Não crie coluna de imagem.
+- **Sobre, Serviços e Luthier** (`institucional`): separados por `section` (`about`, `service`, `luthier`). O luthier usa `description` e `description_secondary`. Os tipos vêm de `config/site.php`; as páginas recebem todos por `CatalogService::sections()`.
+- **Imagens**: sempre media-library, com a trait `HasPhotos` e a constante `MEDIA_COLLECTION` do model. Não crie coluna de imagem.
   - Com `APP_ENV=local`, as fotos ficam em `storage/app/public` e são processadas na hora, sem worker. Fora disso, vão para o disco `spaces` pela fila (`QUEUE_CONNECTION`), que precisa de um worker. `MEDIA_DISK` troca o disco.
   - São servidas por `/media/{uuid}`; não dependem de `storage:link`.
   - Model com foto precisa ordenar a relação `media()` por `order_column`: a primeira é a capa.
 - **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também vê a fila de envios e os eventos do Facebook (`can:super-admin`). `role` não é preenchível em massa.
 - **Datas**: fuso `America/Campo_Grande`. Data que vem do navegador chega em UTC e precisa ser convertida antes de salvar.
 
-- **Facebook (Meta)**: `meta_conversion_deliveries` guarda o status dos eventos enviados. O Lead é o clique no botão do WhatsApp (`window.trackLeadConversion` em `app.blade.php` → `/meta/events` → `MetaLeadDeliveryService`), só com consentimento de marketing. Não guarda dados pessoais. Use `Components/Site/WhatsappLink` para o clique ser contado.
+- **Facebook (Meta)**: `meta_conversion_deliveries` guarda o status dos eventos enviados. O Lead é o clique no botão do WhatsApp (`resources/js/tracking` → `/meta/events`; ver `docs/meta-tracking.md`), só com consentimento de marketing. Não guarda dados pessoais. Use `Components/Site/WhatsappLink` para o clique ser contado.
 
 ## Regras
 
@@ -107,12 +112,13 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 ## Infra [planejado]
 
 - Aplicação em container num droplet da DigitalOcean. O `docker/Dockerfile` atual é o do Sail, só para desenvolvimento.
+- Precisa de `queue:work` ligado e de `schedule:run` a cada minuto (acessos são apagados após `ANALYTICS_RETENTION_DAYS`, 180 por padrão).
+- Laravel 10 não recebe mais correções de segurança. A atualização de versão deve vir antes de publicar.
 - Deploy por GitHub Actions. Ainda não há workflow no repositório.
 - Mídias no DigitalOcean Spaces, no disco `spaces`, em bucket compartilhado com outros projetos: grave e apague **somente** dentro da pasta deste projeto (`MEDIA_PREFIX` na media-library).
-- Pendência: `FileController` monta o caminho como `{id}/...` e ignora `MEDIA_PREFIX`. Corrija antes de configurar a pasta, senão as fotos dão 404.
 - Variáveis: `DO_SPACE_KEY`, `DO_SPACE_SECRET`, `DO_SPACE_REGION`, `DO_SPACE_BUCKET`, `DO_SPACE_ENDPOINT`, `DO_SPACE_URL`, `MEDIA_DISK`, `MEDIA_PREFIX`.
 - Uma instância isolada por cliente: nome, WhatsApp, endereço e textos ficam em configuração ou no banco, nunca fixos no código.
 
 ## Segredos
 
-Nunca escreva chaves ou senhas em código, seeders, docs ou neste arquivo. Não versione `.env*` com valores reais nem dumps. O `backup.sql` é um dump herdado da Solztt e não está no `.gitignore`: não faça commit dele.
+Nunca escreva chaves ou senhas em código, seeders, docs ou neste arquivo. Não versione `.env*` com valores reais nem dumps. O `backup.sql` é um dump herdado da Solztt com dados de usuários; está no `.gitignore` e deve continuar fora do Git.

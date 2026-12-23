@@ -8,7 +8,7 @@ export const fileUrl = (uuid, { size, format, conversion } = {}) => {
   return qs ? `${base}?${qs}` : base;
 };
 
-// Larguras das conversões da media-library (ver MediaConvertions).
+// Larguras das conversões da media-library (ver a trait HasPhotos).
 const WIDTHS = { sm: 768, md: 1280, lg: 1920 };
 
 /** Atributos responsivos de uma foto. As fotos fixas já trazem `sources` (largura => URL). */

@@ -18,9 +18,10 @@ class CatalogService
         return SiteSetting::current();
     }
 
-    public function sections(string $section): Collection
+    /** Conteúdos do site agrupados pela chave de config('site.sections'). */
+    public function sections(): Collection
     {
-        return Institucional::section($section)->with('media')->get();
+        return Institucional::active()->with('media')->get()->groupBy('section');
     }
 
     /** Categorias ativas com as peças que estão no ar, na ordem do admin. */

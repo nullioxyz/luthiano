@@ -1,4 +1,4 @@
-import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
+import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import TableRow from '@/Components/Product/TableRow';
 
 export default function Table({ items, onDragEnd, direction }) {

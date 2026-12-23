@@ -7,44 +7,45 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\HasMedia;
+use Throwable;
 
 class UploadMediaJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $model;
+    public int $tries = 3;
 
-    protected $tempPath;
+    public int $backoff = 30;
 
-    protected $mimeType;
-
-    protected $collection;
-
-    public function __construct(mixed $model, $tempPath, $mimeType, $collection)
-    {
-        $this->model = $model;
-        $this->tempPath = $tempPath;
-        $this->mimeType = $mimeType;
-        $this->collection = $collection;
+    public function __construct(
+        private HasMedia $model,
+        private string $path,
+        private string $disk,
+    ) {
         $this->onConnection(config('media-library.queue_connection_name'));
     }
 
     public function handle(): void
     {
-        $fullPath = Storage::disk('public')->path($this->tempPath);
-
-        if (! file_exists($fullPath)) {
-            return;
-        }
-
-        $file = new \Illuminate\Http\File($fullPath);
-
+        // Sem o arquivo, a media-library lança erro e o envio aparece como falho na fila.
         $this->model
-            ->addMedia($file)
-            ->toMediaCollection($this->collection);
+            ->addMediaFromDisk($this->path, $this->disk)
+            ->toMediaCollection($this->model::MEDIA_COLLECTION);
 
-        // addMedia() já moveu o arquivo; sobra só a pasta temporária.
-        Storage::disk('public')->deleteDirectory(dirname($this->tempPath));
+        // O arquivo já saiu daqui; sobra só a pasta temporária.
+        Storage::disk($this->disk)->deleteDirectory(dirname($this->path));
+    }
+
+    public function failed(Throwable $error): void
+    {
+        Log::error('Foto não processada.', [
+            'model' => $this->model::class,
+            'id' => $this->model->getKey(),
+            'path' => $this->path,
+            'error' => $error->getMessage(),
+        ]);
     }
 }

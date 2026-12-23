@@ -2,9 +2,10 @@
 
 namespace App\Repositories;
 
-abstract class BaseRepository implements BaseRepositoryInterface {
-    
+abstract class BaseRepository implements BaseRepositoryInterface
+{
     protected $model;
+
     protected $query;
 
     public function __construct($model)
@@ -25,7 +26,7 @@ abstract class BaseRepository implements BaseRepositoryInterface {
     public function with(array $relations)
     {
         $this->model = $this->model->with($relations);
-        
+
         return $this;
     }
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Models\Institucional;
 use App\Services\CatalogService;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,9 +19,7 @@ class HomeController extends Controller
             'featured' => $featured,
             'recent' => $catalog->recent(),
             'categories' => $catalog->categories(),
-            'about' => $catalog->sections(Institucional::SECTION_ABOUT)->first(),
-            'services' => $catalog->sections(Institucional::SECTION_SERVICE),
-            'luthier' => $catalog->sections(Institucional::SECTION_LUTHIER)->first(),
+            'sections' => $catalog->sections(),
             'meta_image' => $featured->first()?->media->first(),
         ]);
     }

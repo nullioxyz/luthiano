@@ -20,7 +20,7 @@ class CatalogController extends Controller
             'site' => $this->catalog->settings(),
             'navigation' => $this->catalog->navigation(),
             'categories' => $this->catalog->categories(),
-            'meta_title' => 'Acervo',
+            'meta_title' => config('site.titles.catalog'),
         ]);
     }
 
@@ -31,7 +31,7 @@ class CatalogController extends Controller
         $product = $this->catalog->find($slug);
 
         if (! $product) {
-            return Inertia::render('Site/ProductNotFound', [...$shared, 'meta_title' => 'Peça não encontrada'])
+            return Inertia::render('Site/ProductNotFound', [...$shared, 'meta_title' => config('site.titles.not_found')])
                 ->toResponse($request)
                 ->setStatusCode(404);
         }

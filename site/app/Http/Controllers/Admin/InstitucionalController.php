@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\InstitucionalRequest;
 use App\Models\Institucional;
 use App\Repositories\Institucional\InstitucionalRepository;
-use App\Strategies\Files\MediaUploadStrategy;
+use App\Services\PhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Arr;
@@ -17,7 +17,7 @@ class InstitucionalController extends Controller
 {
     public function __construct(
         private readonly InstitucionalRepository $institucionalRepo,
-        private readonly MediaUploadStrategy $mediaUploadStrategy,
+        private readonly PhotoService $photos,
     ) {}
 
     public function index(): Response
@@ -27,20 +27,20 @@ class InstitucionalController extends Controller
                 ->orderBy('section', 'asc')
                 ->orderBy('order', 'asc')
                 ->paginate(20),
-            'sections' => Institucional::SECTIONS,
+            'sections' => config('site.sections'),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Institucional/Create', ['sections' => Institucional::SECTIONS]);
+        return Inertia::render('Institucional/Create', ['sections' => config('site.sections')]);
     }
 
     public function store(InstitucionalRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $institucional = $this->institucionalRepo->create(Arr::except($data, 'files'));
-        $this->mediaUploadStrategy->uploadAsync($data['files'] ?? [], $institucional, Institucional::MEDIA_COLLECTION);
+        $this->photos->add($institucional, $data['files'] ?? []);
 
         return redirect()->route('institucional.index')->with('success', 'Conteúdo salvo.');
     }
@@ -49,7 +49,7 @@ class InstitucionalController extends Controller
     {
         return Inertia::render('Institucional/Edit', [
             'institucional' => $institucional->load('media'),
-            'sections' => Institucional::SECTIONS,
+            'sections' => config('site.sections'),
         ]);
     }
 
@@ -57,7 +57,7 @@ class InstitucionalController extends Controller
     {
         $data = $request->validated();
         $this->institucionalRepo->update($institucional->id, Arr::except($data, 'files'));
-        $this->mediaUploadStrategy->uploadAsync($data['files'] ?? [], $institucional, Institucional::MEDIA_COLLECTION);
+        $this->photos->add($institucional, $data['files'] ?? []);
 
         return redirect()->route('institucional.index')->with('success', 'Conteúdo salvo.');
     }
@@ -71,10 +71,7 @@ class InstitucionalController extends Controller
 
     public function destroyFile(int $fileId, Institucional $institucional): HttpResponse
     {
-        $media = $this->mediaUploadStrategy->getMediaById($fileId, $institucional);
-        abort_unless($media, 404);
-
-        $this->mediaUploadStrategy->delete($media);
+        $this->photos->remove($institucional, $fileId);
 
         return response()->noContent();
     }

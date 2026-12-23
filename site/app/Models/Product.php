@@ -2,21 +2,19 @@
 
 namespace App\Models;
 
-use App\Models\Traits\MediaConvertions;
+use App\Models\Traits\HasPhotos;
 use App\Traits\SlugModelSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Sluggable\HasSlug;
 
 class Product extends Model implements HasMedia
 {
-    use HasFactory, HasSlug, InteractsWithMedia, MediaConvertions, SlugModelSettings, SoftDeletes;
+    use HasFactory, HasPhotos, HasSlug, SlugModelSettings, SoftDeletes;
 
     const MEDIA_COLLECTION = 'product';
 
@@ -52,17 +50,6 @@ class Product extends Model implements HasMedia
         'featured' => 'boolean',
         'sold_at' => 'datetime',
     ];
-
-    // A media-library não ordena a relação; sem isso, a capa escolhida no painel não vale.
-    public function media(): MorphMany
-    {
-        return $this->morphMany($this->getMediaModel(), 'model')->orderBy('order_column');
-    }
-
-    public function registerMediaCollections(?Media $media = null): void
-    {
-        $this->registerMediaConversionsToModel($media);
-    }
 
     public function category(): BelongsTo
     {

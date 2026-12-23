@@ -1,5 +1,5 @@
-import logo from '../../images/logo-luthiano-escuro.png';
+import { brand } from '@theme/theme';
 
 export default function ApplicationLogo({ className = '' }) {
-  return <img src={logo} alt="Luthiano" width="528" height="261" className={className} />;
+  return <img {...brand.adminLogo} alt={brand.name} className={className} />;
 }

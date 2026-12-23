@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Institucional;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Services\CatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -89,22 +90,21 @@ class CatalogDataTest extends TestCase
 
     public function test_institucional_serves_about_services_and_luthier(): void
     {
-        $about = Institucional::create(['section' => Institucional::SECTION_ABOUT, 'title' => 'Sobre', 'description' => 'Texto']);
-        $second = Institucional::create(['section' => Institucional::SECTION_SERVICE, 'title' => 'Regulagem', 'order' => 2]);
-        $first = Institucional::create(['section' => Institucional::SECTION_SERVICE, 'title' => 'Elétrica', 'order' => 1]);
-        Institucional::create(['section' => Institucional::SECTION_SERVICE, 'title' => 'Oculto', 'active' => false]);
+        $about = Institucional::create(['section' => 'about', 'title' => 'Sobre', 'description' => 'Texto']);
+        $second = Institucional::create(['section' => 'service', 'title' => 'Regulagem', 'order' => 2]);
+        $first = Institucional::create(['section' => 'service', 'title' => 'Elétrica', 'order' => 1]);
+        Institucional::create(['section' => 'service', 'title' => 'Oculto', 'active' => false]);
         $luthier = Institucional::create([
-            'section' => Institucional::SECTION_LUTHIER,
+            'section' => 'luthier',
             'title' => 'Quem escolhe as peças',
             'description' => 'Quem é',
             'description_secondary' => 'O critério',
         ]);
 
-        $this->assertSame($about->id, Institucional::section(Institucional::SECTION_ABOUT)->sole()->id);
-        $this->assertSame(
-            [$first->id, $second->id],
-            Institucional::section(Institucional::SECTION_SERVICE)->pluck('id')->all()
-        );
+        $sections = (new CatalogService)->sections();
+
+        $this->assertSame([$about->id], $sections['about']->pluck('id')->all());
+        $this->assertSame([$first->id, $second->id], $sections['service']->pluck('id')->all());
         $this->assertSame('O critério', $luthier->fresh()->description_secondary);
     }
 
@@ -114,7 +114,7 @@ class CatalogDataTest extends TestCase
         Storage::fake('spaces');
 
         $product = Product::factory()->create();
-        $about = Institucional::create(['section' => Institucional::SECTION_ABOUT, 'title' => 'Sobre']);
+        $about = Institucional::create(['section' => 'about', 'title' => 'Sobre']);
 
         foreach ([$product, $about] as $model) {
             foreach (['a.jpg', 'b.jpg'] as $name) {

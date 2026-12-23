@@ -7,12 +7,11 @@ use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Product;
 use App\Repositories\Category\CategoryRepository;
 use App\Repositories\Product\ProductRepository;
-use App\Strategies\Files\MediaUploadStrategy;
+use App\Services\PhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +20,7 @@ class ProductController extends Controller
     public function __construct(
         private readonly ProductRepository $productRepo,
         private readonly CategoryRepository $categoryRepo,
-        private readonly MediaUploadStrategy $mediaUploadStrategy,
+        private readonly PhotoService $photos,
     ) {}
 
     public function index(): Response
@@ -48,7 +47,7 @@ class ProductController extends Controller
             ...$this->attributesFrom($request),
             'order' => (int) Product::max('order') + 1,
         ]);
-        $this->uploadFiles($request, $product);
+        $this->photos->add($product, $request->validated('files') ?? []);
 
         return redirect()->route('product.index')->with('success', 'Peça salva.');
     }
@@ -64,7 +63,7 @@ class ProductController extends Controller
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
         $this->productRepo->update($product->id, $this->attributesFrom($request, $product));
-        $this->uploadFiles($request, $product);
+        $this->photos->add($product, $request->validated('files') ?? []);
 
         return redirect()->route('product.index')->with('success', 'Peça salva.');
     }
@@ -83,21 +82,14 @@ class ProductController extends Controller
             'order.*.id' => ['required', 'integer'],
         ]);
 
-        DB::transaction(function () use ($data) {
-            foreach ($data['order'] as $position => $row) {
-                Product::whereKey($row['id'])->update(['order' => $position + 1]);
-            }
-        });
+        $this->productRepo->reorder(array_column($data['order'], 'id'));
 
         return response()->noContent();
     }
 
     public function destroyFile(int $fileId, Product $product): HttpResponse
     {
-        $media = $this->mediaUploadStrategy->getMediaById($fileId, $product);
-        abort_unless($media, 404);
-
-        $this->mediaUploadStrategy->delete($media);
+        $this->photos->remove($product, $fileId);
 
         return response()->noContent();
     }
@@ -109,14 +101,5 @@ class ProductController extends Controller
             // Preserva a data da venda ao editar uma peça já vendida.
             'sold_at' => $request->boolean('sold') ? ($product?->sold_at ?? now()) : null,
         ];
-    }
-
-    private function uploadFiles(ProductRequest $request, Product $product): void
-    {
-        $this->mediaUploadStrategy->uploadAsync(
-            $request->validated('files') ?? [],
-            $product,
-            Product::MEDIA_COLLECTION,
-        );
     }
 }

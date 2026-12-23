@@ -1,30 +1,34 @@
-import { defineConfig } from 'vite';
+import path from 'node:path';
+import { defineConfig, loadEnv } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [
-    laravel({
-      input: 'resources/js/app.jsx',
-      refresh: true,
-    }),
-    react(),
-  ],
-  build: {
-    sourcemap: false,
-    chunkSizeWarningLimit: 1500,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return;
+export default defineConfig(({ mode }) => {
+  // O mesmo SITE_THEME que o Laravel lê em config/site.php.
+  const theme = `resources/themes/${loadEnv(mode, process.cwd(), 'SITE_').SITE_THEME || 'luthiano'}`;
 
-          if (id.includes('react-beautiful-dnd')) return 'vendor-motion';
-          if (id.includes('sweetalert2')) return 'vendor-ui-effects';
-          if (id.includes('@heroicons') || id.includes('@material-tailwind')) return 'vendor-ui-kit';
+  return {
+    plugins: [
+      laravel({
+        input: ['resources/css/app.css', `${theme}/theme.css`, 'resources/js/app.jsx'],
+        refresh: true,
+      }),
+      react(),
+    ],
+    resolve: { alias: { '@theme': path.resolve(theme) } },
+    build: {
+      chunkSizeWarningLimit: 1500,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            // Só o painel usa estes; separados, o site público não os baixa.
+            if (/@hello-pangea|sweetalert2|@headlessui|@heroicons|redux/.test(id)) return 'vendor-painel';
 
-          return 'vendor';
+            return 'vendor';
+          },
         },
       },
     },
-  },
+  };
 });

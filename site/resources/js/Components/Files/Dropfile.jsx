@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FaUpload, FaRegFileImage, FaRegFile } from "react-icons/fa";
-import { BsX } from "react-icons/bs";
+import { ArrowUpTrayIcon, PhotoIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Swal from "sweetalert2";
 
 const Toast = Swal.mixin({
@@ -136,7 +135,7 @@ export default function Dropfile ({
         >
         <div className="flex-1 flex flex-col">
           <div className="mx-auto text-gray-400 mb-2">
-            <FaUpload size={18} />
+            <ArrowUpTrayIcon className="h-5 w-5" />
           </div>
           <div className="text-[12px] font-normal text-gray-500">
             <input
@@ -173,14 +172,10 @@ export default function Dropfile ({
                   <button
                     type="button"
                     aria-label={`Ver ${img.name}`}
-                    className="text-[#5E62FF] text-[37px]"
+                    className="text-[#5E62FF]"
                     onClick={() => showImage(img)}
                   >
-                    {img.type.match(/image.*/i) ? (
-                      <FaRegFileImage />
-                    ) : (
-                      <FaRegFile />
-                    )}
+                    <PhotoIcon className="h-9 w-9" />
                   </button>
                   <div className="min-w-0 space-y-1">
                     <div className="truncate text-xs font-medium text-gray-500">
@@ -199,7 +194,7 @@ export default function Dropfile ({
                       className="flex h-11 w-11 items-center justify-end text-[22px] text-gray-500"
                       onClick={() => onDelete(index)}
                     >
-                      <BsX />
+                      <XMarkIcon className="h-6 w-6" />
                     </button>
                     <div className="text-[10px] font-medium text-gray-400">
                       Pronta

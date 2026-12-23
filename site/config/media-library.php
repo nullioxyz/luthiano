@@ -8,7 +8,7 @@ return [
      * The disk on which to store added files and derived images by default. Choose
      * one or more of the disks you've configured in config/filesystems.php.
      */
-    'disk_name' => env('MEDIA_DISK', env('APP_ENV') === 'local' ? 'public' : 'spaces'),
+    'disk_name' => env('MEDIA_DISK') ?: (env('APP_ENV') === 'local' ? 'public' : 'spaces'),
 
     /*
      * The maximum file size of an item in bytes.
@@ -39,7 +39,7 @@ return [
     /*
      * The fully qualified class name of the media model.
      */
-    //'media_model' => Spatie\MediaLibrary\MediaCollections\Models\Media::class,
+    // 'media_model' => Spatie\MediaLibrary\MediaCollections\Models\Media::class,
     'media_model' => App\Models\Media::class,
 
     /*
@@ -142,7 +142,7 @@ return [
             '-m 6', // for the slowest compression method in order to get the best compression.
             '-pass 10', // for maximizing the amount of analysis pass.
             '-mt', // multithreading for some speed improvements.
-            '-q 90', //quality factor that brings the least noticeable changes.
+            '-q 90', // quality factor that brings the least noticeable changes.
         ],
         Spatie\ImageOptimizer\Optimizers\Avifenc::class => [
             '-a cq-level=23', // constant quality level, lower values mean better quality and greater file size (0-63).

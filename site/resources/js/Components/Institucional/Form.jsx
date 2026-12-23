@@ -42,9 +42,7 @@ export default function Form({ institucional, sections }) {
         <FormField form={form} name="order" label="Ordem" type="number" min="0" />
         <FormField form={form} name="title" label="Título" required maxLength={255} wide />
         <FormField form={form} name="description" label="Texto" multiline />
-        {form.data.section === 'luthier' && (
-          <FormField form={form} name="description_secondary" label="Segundo texto" multiline />
-        )}
+        <FormField form={form} name="description_secondary" label="Segundo texto (opcional)" multiline />
         <FormCheckbox form={form} name="active" label="Ativo" hint="Desmarque para esconder do site." />
       </FormCard>
       <PhotoFields form={form} media={institucional?.media} slug={institucional?.slug} removeRoute="institucional.removeFile" />

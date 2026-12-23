@@ -15,9 +15,17 @@ class SiteSettingRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'whatsapp' => preg_replace('/\D+/', '', (string) $this->input('whatsapp')) ?: null,
+            'whatsapp' => $this->withCountryCode((string) $this->input('whatsapp')),
             'instagram' => preg_replace('~^(https?://)?(www\.)?instagram\.com/|^@|[/?].*$~', '', trim((string) $this->input('instagram'))) ?: null,
         ]);
+    }
+
+    /** O link do WhatsApp só funciona com o código do país; 10 ou 11 dígitos é DDD e número. */
+    private function withCountryCode(string $phone): ?string
+    {
+        $digits = ltrim(preg_replace('/\D+/', '', $phone), '0');
+
+        return in_array(strlen($digits), [10, 11], true) ? "55{$digits}" : ($digits ?: null);
     }
 
     public function rules(): array
@@ -27,7 +35,7 @@ class SiteSettingRequest extends FormRequest
             'meta_description' => ['nullable', 'string', 'max:500'],
             'hero_title' => ['nullable', 'string', 'max:150'],
             'hero_description' => ['nullable', 'string', 'max:1000'],
-            'whatsapp' => ['nullable', 'digits_between:10,15'],
+            'whatsapp' => ['nullable', 'digits_between:12,15'],
             'instagram' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9._]+$/'],
             'address' => ['nullable', 'string', 'max:500'],
             'business_hours' => ['nullable', 'string', 'max:500'],

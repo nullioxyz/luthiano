@@ -1,27 +1,26 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstitucionalController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MetaDeliveryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\QueueMonitorController;
 use App\Http\Controllers\Admin\SiteSettingController;
-use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 use App\Http\Controllers\Site\AnalyticsController;
 use App\Http\Controllers\Site\CatalogController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MetaTrackingController;
 use App\Http\Controllers\Site\SitemapController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\MetaDeliveryController;
-use App\Http\Controllers\Admin\QueueMonitorController;
 use Illuminate\Support\Facades\Route;
 
-
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
-Route::get('/acervo', [CatalogController::class, 'index'])->name('site.catalog');
-Route::get('/acervo/{slug}', [CatalogController::class, 'show'])->name('site.product');
+Route::get(config('site.catalog_path'), [CatalogController::class, 'index'])->name('site.catalog');
+Route::get(config('site.catalog_path').'/{slug}', [CatalogController::class, 'show'])->name('site.product');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
 Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
 
@@ -33,17 +32,16 @@ Route::post('/meta/events', MetaTrackingController::class)
     ->middleware('throttle:60,1')
     ->name('meta.events');
 
-Route::prefix('gestao')->group(function() {
+Route::prefix('gestao')->group(function () {
     Route::get('/', function () {
         return redirect()->route('login');
     });
-    
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware(['auth', 'verified'])
+        ->middleware('auth')
         ->name('dashboard');
 
     Route::middleware('auth')->group(function () {
-        Route::get('/dashboard/metrics', [DashboardController::class, 'metrics'])->name('dashboard.metrics');
         Route::get('/analytics', [AdminAnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/analytics/metrics', [AdminAnalyticsController::class, 'metrics'])->name('analytics.metrics');
 
@@ -57,7 +55,7 @@ Route::prefix('gestao')->group(function() {
         Route::get('/site-settings', [SiteSettingController::class, 'edit'])->name('site.setting.edit');
         Route::post('/site-settings', [SiteSettingController::class, 'update'])->name('site.setting.update');
 
-        Route::prefix('institucional')->group(function() {
+        Route::prefix('institucional')->group(function () {
             Route::get('/', [InstitucionalController::class, 'index'])->name('institucional.index');
             Route::get('/create', [InstitucionalController::class, 'create'])->name('institucional.create');
             Route::post('/store', [InstitucionalController::class, 'store'])->name('institucional.store');
@@ -67,7 +65,7 @@ Route::prefix('gestao')->group(function() {
             Route::delete('/delete-file/{fileId}/{institucional}', [InstitucionalController::class, 'destroyFile'])->name('institucional.removeFile');
         });
 
-        Route::prefix('categories')->group(function() {
+        Route::prefix('categories')->group(function () {
             Route::get('/', [CategoryController::class, 'index'])->name('category.index');
             Route::get('/create', [CategoryController::class, 'create'])->name('category.create');
             Route::post('/store', [CategoryController::class, 'store'])->name('category.store');
@@ -76,11 +74,11 @@ Route::prefix('gestao')->group(function() {
             Route::delete('/delete/{category}', [CategoryController::class, 'destroy'])->name('category.delete');
         });
 
-        Route::prefix('file')->group(function() {
+        Route::prefix('file')->group(function () {
             Route::post('/sort', [MediaController::class, 'sort'])->name('media.sort');
         });
-        
-        Route::prefix('products')->group(function() {
+
+        Route::prefix('products')->group(function () {
             Route::get('/', [ProductController::class, 'index'])->name('product.index');
             Route::get('/create', [ProductController::class, 'create'])->name('product.create');
             Route::post('/store', [ProductController::class, 'store'])->name('product.store');
@@ -90,11 +88,11 @@ Route::prefix('gestao')->group(function() {
             Route::delete('/delete/{product}', [ProductController::class, 'destroy'])->name('product.delete');
             Route::delete('/delete-file/{fileId}/{product}', [ProductController::class, 'destroyFile'])->name('product.removeFile');
         });
-        
+
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
-    
+
     require __DIR__.'/auth.php';
 });

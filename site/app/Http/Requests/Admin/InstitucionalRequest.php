@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Models\Institucional;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +15,7 @@ class InstitucionalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'section' => ['required', Rule::in(array_keys(Institucional::SECTIONS))],
+            'section' => ['required', Rule::in(array_keys(config('site.sections')))],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'description_secondary' => ['nullable', 'string'],

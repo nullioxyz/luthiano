@@ -7,10 +7,12 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\PhotoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\MediaCollections\Exceptions\FileDoesNotExist;
 use Tests\TestCase;
 
 class CatalogAdminTest extends TestCase
@@ -107,6 +109,46 @@ class CatalogAdminTest extends TestCase
         $this->assertSoftDeleted($first);
     }
 
+    public function test_sorting_the_second_page_does_not_move_the_first(): void
+    {
+        [$a, $b, $c, $d] = Product::factory()->count(4)->sequence(fn ($sequence) => ['order' => $sequence->index + 1])->create()->all();
+        $this->actingAs(User::factory()->create());
+
+        $this->postJson(route('product.sort'), ['order' => [['id' => $d->id], ['id' => $c->id]]])->assertNoContent();
+
+        $this->assertSame([1, 2, 3, 4], Product::orderBy('order')->pluck('order')->map(fn ($order) => (int) $order)->all());
+        $this->assertSame([$a->id, $b->id, $d->id, $c->id], Product::orderBy('order')->pluck('id')->all());
+    }
+
+    public function test_photo_goes_to_the_shared_disk_inside_the_project_folder(): void
+    {
+        config(['media-library.disk_name' => 'spaces', 'media-library.prefix' => 'cliente', 'media-library.queue_connection_name' => 'sync']);
+        Storage::fake('spaces');
+        $product = Product::factory()->create();
+
+        (new PhotoService)->add($product, [UploadedFile::fake()->image('a.jpg', 900, 1200)]);
+
+        $photo = $product->getMedia(Product::MEDIA_COLLECTION)->sole();
+        $files = Storage::disk('spaces')->allFiles();
+        $this->assertNotEmpty($files);
+        foreach ($files as $file) {
+            $this->assertStringStartsWith("cliente/{$photo->id}/", $file);
+        }
+        $this->get(route('file.index', ['uuid' => $photo->uuid, 'size' => 'sm']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('file.index', ['uuid' => $photo->uuid, 'size' => 'sm', 'format' => 'webp']))->assertHeader('Content-Type', 'image/webp');
+
+        $etag = $this->get(route('file.index', $photo->uuid))->headers->get('ETag');
+        $this->get(route('file.index', $photo->uuid), ['If-None-Match' => $etag])->assertStatus(304);
+    }
+
+    public function test_photo_that_disappeared_fails_instead_of_being_ignored(): void
+    {
+        Storage::fake('public');
+        $this->expectException(FileDoesNotExist::class);
+
+        (new UploadMediaJob(Product::factory()->create(), 'temp_uploads/x/sumiu.jpg', 'public'))->handle();
+    }
+
     public function test_photo_of_another_product_cannot_be_removed(): void
     {
         config(['media-library.disk_name' => 'spaces']);
@@ -184,6 +226,12 @@ class CatalogAdminTest extends TestCase
         $this->assertSame('Segundo', $setting->hero_title);
         $this->assertSame('5567999999999', $setting->whatsapp);
         $this->assertSame('perfil.teste', $setting->instagram);
+
+        // 55 também é DDD: só o tamanho diz se falta o código do país.
+        foreach (['(67) 98138-0428' => '5567981380428', '067 3333-4444' => '556733334444', '(55) 99999-9999' => '5555999999999'] as $typed => $saved) {
+            $this->post(route('site.setting.update'), $data + ['whatsapp' => $typed])->assertSessionHasNoErrors();
+            $this->assertSame($saved, SiteSetting::sole()->whatsapp);
+        }
     }
 
     private function payload(array $data = []): array

@@ -24,7 +24,7 @@ class InstitucionalTest extends TestCase
     {
         $this->actingAs(User::factory()->create())
             ->post(route('institucional.store'), [
-                'section' => Institucional::SECTION_LUTHIER,
+                'section' => 'luthier',
                 'title' => 'Quem escolhe as peças',
                 'description' => 'Quem é',
                 'description_secondary' => 'O critério',

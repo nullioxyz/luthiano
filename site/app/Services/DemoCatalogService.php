@@ -28,15 +28,12 @@ class DemoCatalogService extends CatalogService
         return new SiteSetting($this->data['settings']);
     }
 
-    public function sections(string $section): Collection
+    public function sections(): Collection
     {
-        if ($section !== Institucional::SECTION_LUTHIER) {
-            return collect();
-        }
+        $luthier = new Institucional(Arr::except($this->data['luthier'], 'photo'));
+        $luthier->setRelation('media', collect([$this->photo($this->data['luthier']['photo'])]));
 
-        $luthier = new Institucional(['section' => $section, ...Arr::except($this->data['luthier'], 'photo')]);
-
-        return collect([$luthier->setRelation('media', collect([$this->photo($this->data['luthier']['photo'])]))]);
+        return collect(['luthier' => [$luthier]]);
     }
 
     protected function loadCategories(): Collection

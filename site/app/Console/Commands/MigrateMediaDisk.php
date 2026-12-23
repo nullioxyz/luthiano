@@ -27,19 +27,21 @@ class MigrateMediaDisk extends Command
 
         if (empty($fromDisks)) {
             $this->error('Informe pelo menos um disco de origem em --from.');
+
             return self::FAILURE;
         }
 
         $query = Media::query()->whereIn('disk', $fromDisks);
 
-        if (!empty($ids)) {
+        if (! empty($ids)) {
             $query->whereIn('id', $ids);
         }
 
         $mediaItems = $query->orderBy('id')->get();
 
         if ($mediaItems->isEmpty()) {
-            $this->info('Nenhum registro de media encontrado nos discos: ' . implode(', ', $fromDisks));
+            $this->info('Nenhum registro de media encontrado nos discos: '.implode(', ', $fromDisks));
+
             return self::SUCCESS;
         }
 
@@ -58,11 +60,12 @@ class MigrateMediaDisk extends Command
         foreach ($mediaItems as $media) {
             $sourceDiskName = $media->disk;
             $sourceDisk = Storage::disk($sourceDiskName);
-            $basePath = (string) $media->id;
+            $basePath = dirname($media->getPathRelativeToRoot());
 
-            if (!$sourceDisk->exists($basePath)) {
+            if (! $sourceDisk->exists($basePath)) {
                 $this->warn("[media #{$media->id}] pasta '{$basePath}' não existe no disco '{$sourceDiskName}', pulando.");
                 $failures[] = $media->id;
+
                 continue;
             }
 
@@ -71,15 +74,17 @@ class MigrateMediaDisk extends Command
             if (empty($files)) {
                 $this->warn("[media #{$media->id}] nenhum arquivo em '{$basePath}' no disco '{$sourceDiskName}', pulando.");
                 $failures[] = $media->id;
+
                 continue;
             }
 
-            $this->line("[media #{$media->id}] {$sourceDiskName} -> {$target}: " . count($files) . ' arquivo(s)');
+            $this->line("[media #{$media->id}] {$sourceDiskName} -> {$target}: ".count($files).' arquivo(s)');
 
             if ($dryRun) {
                 foreach ($files as $file) {
                     $this->line("  - {$file}");
                 }
+
                 continue;
             }
 
@@ -99,7 +104,7 @@ class MigrateMediaDisk extends Command
                         fclose($stream);
                     }
 
-                    if (!$targetDisk->exists($file)) {
+                    if (! $targetDisk->exists($file)) {
                         throw new \RuntimeException("arquivo '{$file}' não apareceu no disco de destino após a cópia.");
                     }
 
@@ -107,15 +112,16 @@ class MigrateMediaDisk extends Command
                         throw new \RuntimeException("tamanho de '{$file}' diverge entre origem e destino.");
                     }
                 } catch (\Throwable $e) {
-                    $this->error("  falhou em '{$file}': " . $e->getMessage());
+                    $this->error("  falhou em '{$file}': ".$e->getMessage());
                     $copiedOk = false;
                     break;
                 }
             }
 
-            if (!$copiedOk) {
+            if (! $copiedOk) {
                 $failures[] = $media->id;
                 $this->error("[media #{$media->id}] cópia incompleta — registro do banco NÃO foi alterado, nada foi apagado.");
+
                 continue;
             }
 
@@ -139,8 +145,8 @@ class MigrateMediaDisk extends Command
         $this->newLine();
         $this->info("Concluído: {$migrated} migrado(s) de {$mediaItems->count()}.");
 
-        if (!empty($failures)) {
-            $this->warn('IDs com falha ou pulados: ' . implode(', ', $failures));
+        if (! empty($failures)) {
+            $this->warn('IDs com falha ou pulados: '.implode(', ', $failures));
         }
 
         return empty($failures) ? self::SUCCESS : self::FAILURE;

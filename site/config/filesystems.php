@@ -58,7 +58,7 @@ return [
 
         'spaces' => [
             'driver' => 's3',
-            'key'    => env('DO_SPACE_KEY'),
+            'key' => env('DO_SPACE_KEY'),
             'secret' => env('DO_SPACE_SECRET'),
             'region' => env('DO_SPACE_REGION'),
             'bucket' => env('DO_SPACE_BUCKET'),
@@ -66,7 +66,7 @@ return [
             'url' => env('DO_SPACE_URL'),
             'visibility' => 'public',
             'throw' => false,
-        ]
+        ],
 
     ],
 
