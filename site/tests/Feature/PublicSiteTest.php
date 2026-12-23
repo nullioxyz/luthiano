@@ -38,7 +38,8 @@ class PublicSiteTest extends TestCase
             ->where('featured.1.id', $second->id)
             ->has('recent', 1)
             ->where('recent.0.id', $common->id)
-            ->has('categories', 4));
+            ->has('products', 4)
+            ->where('totals', ['all' => 4, 'available' => 3]));
     }
 
     public function test_home_opening_has_at_most_five_products(): void
@@ -58,8 +59,54 @@ class PublicSiteTest extends TestCase
 
         $this->get('/acervo')->assertInertia(fn (Assert $page) => $page
             ->component('Site/Catalog')
-            ->has('categories', 1)
-            ->has('categories.0.products', 2));
+            ->has('navigation', 1)
+            ->has('products', 2)
+            ->where('totals', ['all' => 2, 'available' => 1]));
+    }
+
+    public function test_catalog_brings_the_first_products_and_the_rest_comes_in_batches(): void
+    {
+        $category = Category::factory()->create(['order' => 1]);
+        $ids = Product::factory()->for($category)->count(15)->sequence(fn ($sequence) => ['order' => $sequence->index])->create()->pluck('id');
+        $other = Product::factory()->for(Category::factory()->create(['order' => 2]))->create();
+        $hidden = Product::factory()->for($category)->inactive()->create();
+
+        $this->get('/acervo')->assertInertia(fn (Assert $page) => $page
+            ->where('ids', [...$ids, $other->id])->has('products', 12)->where('products.11.id', $ids[11])->has('products.0.media'));
+        $this->get("/acervo?categoria={$category->slug}")->assertInertia(fn (Assert $page) => $page
+            ->where('ids', $ids)->where('category.slug', $category->slug));
+
+        $this->getJson(route('site.catalog.batch', "{$ids[13]},{$other->id},{$hidden->id},999999"))
+            ->assertOk()->assertJsonCount(2)->assertJsonPath('0.id', $ids[13]);
+        $this->getJson(route('site.catalog.batch', $ids->implode(',')))->assertJsonCount(12);
+        $this->get('/acervo/lote/abc')->assertNotFound();
+    }
+
+    public function test_catalog_sorts_the_whole_list_by_price(): void
+    {
+        [$middle, $unpriced, $cheap, $expensive] = collect([900, null, 80, 10000])
+            ->map(fn (?int $price) => Product::factory()->create(['price' => $price])->id);
+
+        foreach (['menor' => [$cheap, $middle, $expensive, $unpriced], 'maior' => [$expensive, $middle, $cheap, $unpriced]] as $order => $ids) {
+            $this->get("/acervo?ordem={$order}")->assertInertia(fn (Assert $page) => $page
+                ->where('order', $order)->where('ids', $ids)->where('products.0.id', $ids[0]));
+        }
+        $this->get('/acervo?ordem=xyz&categoria=nao-existe')->assertInertia(fn (Assert $page) => $page
+            ->where('order', '')->where('category', null)->has('ids', 4));
+    }
+
+    public function test_home_shows_a_sample_of_every_category(): void
+    {
+        $large = Category::factory()->create(['order' => 1]);
+        Product::factory()->for($large)->count(14)->create();
+        $sold = Product::factory()->for($large)->sold()->create(['order' => 0]);
+        $small = Product::factory()->for(Category::factory()->create(['order' => 2]))->create();
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->has('products', 12)
+            ->where('products.1.id', $small->id)
+            ->where('products', fn ($products) => ! $products->contains('id', $sold->id))
+            ->where('totals.all', 16));
     }
 
     public function test_product_page_has_its_own_seo_tags(): void

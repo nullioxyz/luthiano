@@ -27,7 +27,8 @@ export const installments = (product, site) => {
   };
 };
 
-export const catalogUrl = (category) => route('site.catalog', category ? { categoria: category } : {});
+export const catalogUrl = (category, order) =>
+  route('site.catalog', { ...(category && { categoria: category }), ...(order && { ordem: order }) });
 
 export const whatsappUrl = (number, message) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 

@@ -12,6 +12,9 @@ use Illuminate\Support\Collection;
 /** Tudo o que as páginas públicas leem do acervo passa por aqui. */
 class CatalogService
 {
+    /** O que basta para escolher e ordenar as peças. Fotos e textos vêm depois, por load(). */
+    private const LIST_COLUMNS = ['id', 'category_id', 'slug', 'price', 'featured', 'sold_at', 'order', 'created_at', 'updated_at'];
+
     private ?Collection $categories = null;
 
     private ?Collection $sections = null;
@@ -70,7 +73,7 @@ class CatalogService
             ->values();
     }
 
-    /** Categorias ativas com as peças que estão no ar, na ordem do admin. */
+    /** Categorias ativas com as peças que estão no ar, na ordem do admin. As peças vêm resumidas (LIST_COLUMNS). */
     public function categories(): Collection
     {
         return $this->categories ??= $this->loadCategories()
@@ -78,9 +81,58 @@ class CatalogService
             ->values();
     }
 
+    /** Todas as peças no ar, resumidas. */
     public function products(): Collection
     {
         return $this->categories()->flatMap->products;
+    }
+
+    /**
+     * A lista do acervo, resumida: de uma categoria ou de todas, na ordem pedida.
+     *
+     * @param  string  $order  'menor' ou 'maior' preço; qualquer outro valor mantém a ordem do admin
+     */
+    public function listing(?string $category = null, string $order = ''): Collection
+    {
+        $products = $category ? $this->categories()->firstWhere('slug', $category)->products->toBase() : $this->products();
+
+        if (! in_array($order, ['menor', 'maior'], true)) {
+            return $products->values();
+        }
+
+        // Peça sem preço vai para o fim nas duas ordens.
+        [$priced, $unpriced] = $products->partition(fn (Product $product) => $product->price !== null);
+
+        return $priced->sortBy(fn (Product $product) => (float) $product->price, descending: $order === 'maior')
+            ->concat($unpriced)->values();
+    }
+
+    /** @return array{all: int, available: int} */
+    public function totals(Collection $products): array
+    {
+        return ['all' => $products->count(), 'available' => $products->reject->isSold()->count()];
+    }
+
+    /** Peças completas, com fotos, na ordem dos ids. Ignora as que não estão no ar. */
+    public function productsByIds(iterable $ids): Collection
+    {
+        $published = $this->products()->keyBy('id');
+
+        return $this->load(collect($ids)->map(fn (int|string $id) => $published->get($id))->filter());
+    }
+
+    /** Amostra para a página inicial: uma peça de cada categoria por vez, primeiro as que estão à venda. */
+    public function showcase(int $limit = 12): Collection
+    {
+        return $this->load($this->categories()
+            ->flatMap(fn (Category $category) => $category->products->toBase()
+                ->sortBy(fn (Product $product) => $product->isSold())->values()
+                ->map(fn (Product $product, int $position) => compact('product', 'position')))
+            ->sortBy([
+                fn (array $a, array $b) => $a['product']->isSold() <=> $b['product']->isSold(),
+                fn (array $a, array $b) => $a['position'] <=> $b['position'],
+            ])
+            ->take($limit)->pluck('product'));
     }
 
     public function navigation(): Collection
@@ -95,41 +147,52 @@ class CatalogService
     /** As peças do carrossel da abertura: em destaque e ainda à venda, na ordem do admin. */
     public function featured(int $limit = 5): Collection
     {
-        return $this->available()->where('featured', true)->sortBy('order')->take($limit)->values();
+        return $this->load($this->featuredList($limit));
     }
 
     /** As últimas que chegaram, sem repetir as que já estão na abertura. */
     public function recent(int $limit = 8): Collection
     {
-        return $this->available()->sortByDesc('created_at')->take($limit)
-            ->whereNotIn('id', $this->featured()->pluck('id'))
-            ->values();
+        return $this->load($this->available()->sortByDesc('created_at')->take($limit)
+            ->whereNotIn('id', $this->featuredList()->pluck('id')));
     }
 
     public function find(string $slug): ?Product
     {
-        return $this->products()->firstWhere('slug', $slug);
+        return $this->load($this->products()->where('slug', $slug))->first();
     }
 
     /** Peças à venda, primeiro as da mesma categoria e de preço mais próximo. */
     public function related(Product $product, int $limit = 4): Collection
     {
-        return $this->available()
+        return $this->load($this->available()
             ->reject(fn (Product $other) => $other->slug === $product->slug)
             ->sortBy([
                 fn (Product $a, Product $b) => ($a->category_id !== $product->category_id) <=> ($b->category_id !== $product->category_id),
                 fn (Product $a, Product $b) => abs($a->price - $product->price) <=> abs($b->price - $product->price),
             ])
-            ->take($limit)
-            ->values();
+            ->take($limit));
     }
 
     protected function loadCategories(): Collection
     {
         return Category::where('active', true)
-            ->with(['products' => fn ($query) => $query->active()->with('media')->orderBy('order')->orderBy('id')])
+            ->with(['products' => fn ($query) => $query->active()->select(self::LIST_COLUMNS)->orderBy('order')->orderBy('id')])
             ->orderBy('order')
             ->get();
+    }
+
+    /** Troca as peças resumidas pelas completas, na mesma ordem. */
+    protected function load(Collection $products): Collection
+    {
+        $loaded = Product::with('media')->whereKey($products->pluck('id')->all())->get()->keyBy('id');
+
+        return $products->toBase()->map(fn (Product $product) => $loaded->get($product->id))->filter()->values();
+    }
+
+    private function featuredList(int $limit = 5): Collection
+    {
+        return $this->available()->where('featured', true)->sortBy('order')->take($limit);
     }
 
     private function available(): Collection

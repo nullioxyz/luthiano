@@ -28,6 +28,7 @@ export const catalog = {
   now: 'No acervo agora.',
   recent: 'Chegaram agora.',
   seeAll: 'Ver todo o acervo',
+  retry: 'Carregar mais peças',
   empty: 'Nenhuma peça aqui no momento. O acervo gira: fale com a gente e veja o que está chegando.',
   notFound: {
     title: 'Essa peça saiu do acervo.',

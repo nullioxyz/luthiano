@@ -72,11 +72,11 @@ WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descri�
 | --- | --- |
 | Todas | `site` (configurações), `navigation` (categorias) e `pages` (links das páginas com conteúdo) |
 | `Home` | peças da abertura, recentes, acervo e `sections` (conteúdos agrupados pela chave de `config/site.php`) |
-| `Catalog` | peças da categoria aberta |
+| `Catalog` | `category` aberta, `order`, `ids` da lista inteira, `totals` e as primeiras `products`; o hook `useInfiniteList` busca as outras |
 | `Product` | `product` com fotos, ficha técnica e condições, e sugestões |
 | `About` | `sections` com `about` e `luthier` |
 | `Services` | `services` |
-| `Videos` e `VideoPlayer` | `ids` de todos, do mais novo para o mais antigo, e os primeiros `videos`, com `file` e `cover`; o hook `useVideos` busca os outros |
+| `Videos` e `VideoPlayer` | `ids` de todos, do mais novo para o mais antigo, e os primeiros `videos`, com `file` e `cover`; o hook `useBatches` busca os outros |
 
 Use `Components/Site/WhatsappLink` nos botões de contato, para o clique ser contado, e `Components/Site/CookieConsent` no layout. A medição de acessos funciona sozinha.
 

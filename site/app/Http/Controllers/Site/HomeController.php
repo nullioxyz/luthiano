@@ -17,7 +17,8 @@ class HomeController extends Controller
             ...$catalog->layout(),
             'featured' => $featured,
             'recent' => $catalog->recent(),
-            'categories' => $catalog->categories(),
+            'products' => $catalog->showcase(),
+            'totals' => $catalog->totals($catalog->products()),
             'sections' => $catalog->sections(),
             'meta_image' => $featured->first()?->media->first(),
         ]);

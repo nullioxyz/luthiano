@@ -23,6 +23,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
 Route::get(config('site.catalog_path'), [CatalogController::class, 'index'])->name('site.catalog');
 Route::get(config('site.catalog_path').'/{slug}', [CatalogController::class, 'show'])->name('site.product');
+Route::get(config('site.catalog_path').'/lote/{ids}', [CatalogController::class, 'batch'])
+    ->where('ids', '\d{1,10}(,\d{1,10})*')
+    ->middleware('throttle:120,1')
+    ->name('site.catalog.batch');
 Route::get(config('site.pages.about.path'), [PageController::class, 'about'])->name('site.about');
 Route::get(config('site.pages.services.path'), [PageController::class, 'services'])->name('site.services');
 Route::get(config('site.pages.videos.path'), [PageController::class, 'videos'])->name('site.videos');

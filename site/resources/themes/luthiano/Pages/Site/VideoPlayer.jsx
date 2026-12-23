@@ -5,7 +5,7 @@ import CookieConsent from '@/Components/Site/CookieConsent';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
 import { fileUrl } from '@/helpers/images';
 import { visit } from '@/helpers/videoList';
-import useVideos from '@/hooks/useVideos';
+import useBatches from '@/hooks/useBatches';
 import { messages, videos as texts } from '@theme/theme';
 
 const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -69,7 +69,7 @@ function Reel({ video, site, active, muted, onBlocked }) {
  * começo, vazio; os dados chegam quando a pessoa se aproxima, e a rolagem nunca salta.
  */
 export default function VideoPlayer({ site, ids, videos: initial }) {
-  const { loaded, load, failed } = useVideos(ids, initial);
+  const { loaded, load, failed } = useBatches(ids, initial, 'site.videos.batch');
   // O endereço acompanha a rolagem, então vale mais que o vídeo com que a página abriu.
   const { url } = usePage();
   const [index, setIndex] = useState(() => {

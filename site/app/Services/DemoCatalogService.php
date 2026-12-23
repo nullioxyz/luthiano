@@ -71,6 +71,12 @@ class DemoCatalogService extends CatalogService
         });
     }
 
+    /** Aqui as peças já nascem completas. */
+    protected function load(Collection $products): Collection
+    {
+        return $products->values();
+    }
+
     private function product(array $item, Category $category, int $order): Product
     {
         $photos = [$this->photo($item['slug'])];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Services\CatalogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -12,15 +13,34 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class CatalogController extends Controller
 {
+    /** Quantas peças por vez; o navegador pede no máximo isto (resources/js/helpers/batches.js). */
+    private const BATCH = 12;
+
     public function __construct(private readonly CatalogService $catalog) {}
 
-    public function index(): Response
+    /** A página recebe os ids de toda a lista, já na ordem, e só as primeiras peças; o resto vem por batch(). */
+    public function index(Request $request): Response
     {
+        $shared = $this->catalog->layout();
+        $category = $shared['navigation']->firstWhere('slug', $request->query('categoria'));
+        $order = in_array($request->query('ordem'), ['menor', 'maior'], true) ? $request->query('ordem') : '';
+        $products = $this->catalog->listing($category['slug'] ?? null, $order);
+        $ids = $products->pluck('id');
+
         return Inertia::render('Site/Catalog', [
-            ...$this->catalog->layout(),
-            'categories' => $this->catalog->categories(),
+            ...$shared,
+            'category' => $category,
+            'order' => $order,
+            'ids' => $ids,
+            'products' => $this->catalog->productsByIds($ids->take(self::BATCH)),
+            'totals' => $this->catalog->totals($products),
             'meta_title' => config('site.titles.catalog'),
         ]);
+    }
+
+    public function batch(string $ids): JsonResponse
+    {
+        return response()->json($this->catalog->productsByIds(collect(explode(',', $ids))->take(self::BATCH)));
     }
 
     public function show(Request $request, string $slug): Response|HttpResponse

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compressVideo, isLight, targetSize } from '../../resources/js/helpers/compressVideo.js';
-import { missingIds } from '../../resources/js/helpers/videoList.js';
+import { loadedCount, missingIds } from '../../resources/js/helpers/batches.js';
 
 test('o lado menor do vídeo cai para 720, em pé ou deitado, sem nunca aumentar', () => {
   assert.deepEqual(targetSize(1080, 1920), { width: 720, height: 1280 });
@@ -24,4 +24,9 @@ test('sem suporte do navegador, o arquivo segue como está', async () => {
 
 test('só pede os vídeos do trecho que ainda não chegaram', () => {
   assert.deepEqual(missingIds([9, 8, 7, 6, 5], -2, 4, { 9: {}, 7: null }, new Set([6])), [8]);
+});
+
+test('a lista mostra só o começo contínuo do que já chegou', () => {
+  assert.equal(loadedCount([9, 8, 7], { 9: {}, 7: {} }), 1);
+  assert.equal(loadedCount([9, 8], { 9: {}, 8: null }), 2);
 });

@@ -5,12 +5,13 @@ import Invite from '@theme/Components/Invite';
 import Presentation from '@theme/Components/Presentation';
 import RecentRail from '@theme/Components/RecentRail';
 import TrustStrip from '@theme/Components/TrustStrip';
-import Vitrine from '@theme/Components/Vitrine';
+import Vitrine, { ProductGrid } from '@theme/Components/Vitrine';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
+import { catalogUrl } from '@/helpers/catalog';
 import Layout from '@theme/Layout';
-import { messages, sections as texts } from '@theme/theme';
+import { catalog, messages, sections as texts } from '@theme/theme';
 
-export default function Home({ site, navigation, featured, recent, categories, sections }) {
+export default function Home({ site, navigation, featured, recent, products, totals, sections }) {
   const { luthier = [] } = sections;
 
   return (
@@ -21,7 +22,12 @@ export default function Home({ site, navigation, featured, recent, categories, s
 
       <TrustStrip site={site} />
       {recent.length > 0 && <RecentRail products={recent} site={site} />}
-      <Vitrine site={site} categories={categories} />
+      <Vitrine title={catalog.now} totals={totals}>
+        <ProductGrid products={products} site={site} />
+        {totals.all > products.length && (
+          <div className="vitrine__mais"><Link className="btn btn--linha btn--grande" href={catalogUrl()}>{catalog.seeAll}</Link></div>
+        )}
+      </Vitrine>
 
       <Invite site={site} />
 
