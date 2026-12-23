@@ -16,7 +16,9 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import Success from '@/Components/Alerts/Success';
 import Error from '@/Components/Alerts/Error';
 import Warning from '@/Components/Alerts/Warning';
+import useItemName from '@/hooks/useItemName';
 
+// Sem nome: usa o de config('site.item').
 const navigation = [
   { name: 'Início', routeName: 'dashboard', match: 'dashboard', icon: HomeIcon },
   { name: 'Visitas', routeName: 'analytics.index', match: 'analytics.*', icon: ChartBarSquareIcon },
@@ -24,13 +26,16 @@ const navigation = [
   { name: 'Eventos do Facebook', routeName: 'meta-deliveries.index', match: 'meta-deliveries.*', icon: PaperAirplaneIcon, superAdmin: true },
   { name: 'Conteúdo do site', routeName: 'institucional.index', match: 'institucional.*', icon: BuildingOffice2Icon },
   { name: 'Categorias', routeName: 'category.index', match: 'category.*', icon: FolderIcon },
-  { name: 'Peças', routeName: 'product.index', match: 'product.*', icon: BriefcaseIcon },
+  { name: null, routeName: 'product.index', match: 'product.*', icon: BriefcaseIcon },
   { name: 'Configurações', routeName: 'site.setting.edit', match: 'site.setting.*', icon: Cog6ToothIcon },
 ];
 
 function SidebarLinks({ onNavigate }) {
   const { auth } = usePage().props;
-  const items = navigation.filter((item) => !item.superAdmin || auth.user.role === 'super_admin');
+  const { Plural } = useItemName();
+  const items = navigation
+    .filter((item) => !item.superAdmin || auth.user.role === 'super_admin')
+    .map((item) => ({ ...item, name: item.name ?? Plural }));
 
   return (
     <nav className="mt-4 space-y-1.5">
@@ -60,6 +65,7 @@ function SidebarLinks({ onNavigate }) {
 
 export default function Authenticated({ user, header, children }) {
   const { flash } = usePage().props;
+  const { Plural } = useItemName();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const currentRouteName = route().current() || '';
 
@@ -86,7 +92,7 @@ export default function Authenticated({ user, header, children }) {
       'meta-deliveries': 'Eventos do Facebook',
       institucional: 'Conteúdo do site',
       category: 'Categorias',
-      product: 'Peças',
+      product: Plural,
       site: 'Configurações',
       profile: 'Perfil',
     };
@@ -106,7 +112,7 @@ export default function Authenticated({ user, header, children }) {
     if (!actionLabel) return ['Início', section];
 
     return ['Início', section, actionLabel];
-  }, [currentRouteName]);
+  }, [currentRouteName, Plural]);
 
   return (
     <div className="min-h-screen bg-[#f3f3f9] text-slate-900">

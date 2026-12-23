@@ -12,6 +12,9 @@ return [
     // Endereço público do catálogo: /acervo e /acervo/{peça}.
     'catalog_path' => env('SITE_CATALOG_PATH', 'acervo'),
 
+    // Como o painel chama o que está no catálogo (menu, títulos e formulários).
+    'item' => ['singular' => 'peça', 'plural' => 'peças'],
+
     'titles' => [
         'catalog' => 'Acervo',
         'not_found' => 'Peça não encontrada',

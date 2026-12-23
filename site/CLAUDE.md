@@ -12,8 +12,8 @@ O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas
 
 - O admin funciona para peças, categorias, conteúdo do site e configurações.
 - As páginas públicas (home, acervo, peça) já usam o visual de `../template`, no tema escuro.
-- **O conteúdo delas ainda é fixo**: `CATALOG_DEMO=true` (padrão) faz `DemoCatalogService` ler `database/data/catalog.php`, com fotos em `public/images/catalogo`. O que se edita no admin só aparece no site com `CATALOG_DEMO=false`, que usa o `CatalogService` (banco). Quando o acervo real for cadastrado, apague o serviço, o arquivo de dados, a configuração e as fotos.
-- `artisan migrate --seed` cria as cinco categorias e as contas de acesso (`UserSeeder`, com dados de `config/accounts.php`). Não há tela de cadastro. Conta existente nunca é alterada; fora do ambiente local, a senha precisa vir do `.env`. As 34 peças ainda não estão no banco **[planejado]**; `database/data/catalog.php` já está no formato certo para um seeder.
+- **O conteúdo delas ainda é fixo**: `CATALOG_DEMO=true` (padrão) faz `DemoCatalogService` ler `database/data/catalog.php`, com fotos em `public/images/catalogo`. O que se edita no admin só aparece no site com `CATALOG_DEMO=false`, que usa o `CatalogService` (banco). Quando o acervo real for cadastrado, apague o serviço, o `CatalogSeeder`, o arquivo de dados, a configuração e as fotos.
+- `artisan migrate --seed` cria as cinco categorias e as contas de acesso (`UserSeeder`, com dados de `config/accounts.php`). Não há tela de cadastro. Conta existente nunca é alterada; fora do ambiente local, a senha precisa vir do `.env`. As 34 peças ainda não estão no banco: `artisan db:seed --class=CatalogSeeder` cadastra tudo com as fotos, sem duplicar nem alterar o que já existe. Só rode com o OK do Rafael.
 - Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 
@@ -54,7 +54,7 @@ O serviço da aplicação no `docker-compose.yml` se chama `luthiano`, não `lar
 - `resources/js`: painel e o que os temas compartilham (`helpers/`, `tracking/`, `Components/Site/WhatsappLink` e `CookieConsent`).
 - `resources/js/tracking`: painel próprio, Google Analytics e Facebook, sempre conforme a escolha de cookies.
 - `theme.css` só é carregado nas páginas públicas. `resources/css/app.css` (Tailwind) é compartilhado, mas a tipografia dele vale só sob `body.admin`. O link entre site e admin precisa recarregar a página (`<a>`, não `<Link>`).
-- `resources/js/Components/<Entidade>`: `Form`, `List`, `Table`, `TableRow`. Formulários do admin usam `FormCard`, `FormField`, `FormCheckbox` e `Files/PhotoFields`. Alias `@/` aponta para `resources/js`.
+- `resources/js/Components/<Entidade>`: `Form`, `List`, `Table`, `TableRow`. Formulários do admin usam `FormCard`, `FormField`, `FormCheckbox` e `Files/PhotoFields`. Alias `@/` aponta para `resources/js`. O nome "peça" vem de `config('site.item')`, pelo hook `useItemName`; escreva frases que sirvam para os dois gêneros.
 - Tabelas de domínio têm nome no singular, com `$table` explícito no model.
 
 ## Template visual

@@ -3,8 +3,10 @@ import FormCard from '@/Components/FormCard';
 import FormCheckbox from '@/Components/FormCheckbox';
 import FormField from '@/Components/FormField';
 import PrimaryButton from '@/Components/PrimaryButton';
+import useItemName from '@/hooks/useItemName';
 
 export default function Form({ setting }) {
+  const { singular } = useItemName();
   const form = useForm({
     hero_title: setting.hero_title ?? '',
     hero_description: setting.hero_description ?? '',
@@ -37,7 +39,7 @@ export default function Form({ setting }) {
         <FormField form={form} name="address" label="Endereço" multiline />
         <FormField form={form} name="business_hours" label="Horário de funcionamento" multiline />
       </FormCard>
-      <FormCard title="Condições padrão" description="Cada peça pode ter condição própria.">
+      <FormCard title="Condições padrão" description={`Cada ${singular} pode ter condição própria.`}>
         <FormField form={form} name="max_installments" label="Parcelas" type="number" min="1" max="24" required />
         <FormField form={form} name="warranty_months" label="Garantia (meses)" type="number" min="0" />
         <FormField form={form} name="payment_note" label="Observação de pagamento" maxLength={255} wide />

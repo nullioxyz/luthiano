@@ -7,7 +7,7 @@ import { formatPrice, productName } from '@/helpers/catalog';
 const TableRow = forwardRef(function TableRow({ item, dragProps, dragHandleProps }, ref) {
   const status = [
     item.active ? 'No ar' : 'Fora do ar',
-    item.sold_at && 'Vendida',
+    item.sold_at && 'Vendido',
     item.featured && 'Destaque',
   ].filter(Boolean).join(' · ');
 

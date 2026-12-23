@@ -8,8 +8,10 @@ import PhotoFields from '@/Components/Files/PhotoFields';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SelectDefault from '@/Components/SelectDefault';
 import SpecsFields from '@/Components/Product/SpecsFields';
+import useItemName from '@/hooks/useItemName';
 
 export default function Form({ product, categories }) {
+  const { Singular } = useItemName();
   const form = useForm({
     category_id: product?.category_id ?? '',
     title: product?.title ?? '',
@@ -40,12 +42,12 @@ export default function Form({ product, categories }) {
   return (
     <form onSubmit={submit} className="space-y-6">
       <FormCard title="Situação">
-        <FormCheckbox form={form} name="active" label="No ar" hint="Desmarque para tirar a peça do site." />
-        <FormCheckbox form={form} name="sold" label="Vendida" hint="Continua no catálogo, marcada como vendida." />
-        <FormCheckbox form={form} name="featured" label="Destaque" hint="Aparece no carrossel de abertura do site enquanto estiver à venda. Entram até 5 peças, na ordem da lista." />
+        <FormCheckbox form={form} name="active" label="No ar" hint="Desmarque para tirar do site." />
+        <FormCheckbox form={form} name="sold" label="Vendido" hint="Continua no catálogo, com o aviso de vendido." />
+        <FormCheckbox form={form} name="featured" label="Destaque" hint="Aparece no carrossel de abertura do site enquanto estiver à venda. Entram até 5, na ordem da lista." />
       </FormCard>
 
-      <FormCard title="Peça">
+      <FormCard title={Singular}>
         <FormField form={form} name="title" label="Título" required maxLength={150} />
         <FormField form={form} name="subtitle" label="Subtítulo" maxLength={150} />
         <div>

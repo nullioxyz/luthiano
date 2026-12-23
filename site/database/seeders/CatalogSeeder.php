@@ -1,0 +1,90 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Institucional;
+use App\Models\Product;
+use App\Models\SiteSetting;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\HasMedia;
+
+/**
+ * Opcional: cadastra o conteúdo de database/data/catalog.php no banco, com as fotos.
+ *
+ *     php artisan db:seed --class=CatalogSeeder
+ *
+ * Pode rodar de novo sem risco: só entra o que falta. O que já existe, mesmo excluído pelo
+ * painel, não é alterado nem recriado.
+ */
+class CatalogSeeder extends Seeder
+{
+    /** Tem <slug>.jpg em 1100 e, nas peças com `detail`, também em detalhes. */
+    private const PHOTOS = 'images/catalogo';
+
+    public function run(): void
+    {
+        $data = require database_path('data/catalog.php');
+
+        if (! SiteSetting::query()->exists()) {
+            SiteSetting::create($data['settings']);
+        }
+
+        if (! Institucional::withTrashed()->where('section', 'luthier')->exists()) {
+            DB::transaction(function () use ($data) {
+                $luthier = Institucional::create([...Arr::except($data['luthier'], 'photo'), 'section' => 'luthier', 'active' => true]);
+                $this->addPhoto($luthier, "1100/{$data['luthier']['photo']}");
+            });
+        }
+
+        $created = 0;
+        $order = (int) Product::withTrashed()->max('order');
+
+        foreach ($data['categories'] as $position => $row) {
+            foreach ($row['products'] as $item) {
+                if (Product::withTrashed()->where('slug', $item['slug'])->exists()) {
+                    continue;
+                }
+
+                // Peça e fotos juntas: se uma foto falhar, a peça não fica pela metade.
+                DB::transaction(fn () => $this->createProduct($item, $row['title'], $position + 1, ++$order));
+                $created++;
+            }
+        }
+
+        $this->command?->info("{$created} cadastros novos no catálogo.");
+    }
+
+    private function createProduct(array $item, string $categoryTitle, int $categoryOrder, int $order): void
+    {
+        $category = Category::firstOrCreate(['title' => $categoryTitle], ['order' => $categoryOrder, 'active' => true]);
+
+        $product = new Product(Arr::except($item, ['slug', 'sold', 'recent', 'detail']));
+        $product->forceFill([
+            'category_id' => $category->id,
+            'order' => $order,
+            'active' => true,
+            'sold_at' => ($item['sold'] ?? false) ? now() : null,
+            // A faixa "Chegaram agora" ordena pela data de cadastro.
+            'created_at' => ($item['recent'] ?? false) ? now() : now()->subDay(),
+        ])->save();
+
+        // Ao criar, o endereço é gerado pelo título; aqui vale o do arquivo, que identifica a peça.
+        $product->update(['slug' => $item['slug']]);
+
+        $this->addPhoto($product, "1100/{$item['slug']}");
+
+        if ($item['detail'] ?? false) {
+            $this->addPhoto($product, "detalhes/{$item['slug']}");
+        }
+    }
+
+    private function addPhoto(HasMedia $model, string $photo): void
+    {
+        $model->addMedia(public_path(self::PHOTOS."/{$photo}.jpg"))
+            ->preservingOriginal()
+            ->toMediaCollection($model::MEDIA_COLLECTION);
+    }
+}

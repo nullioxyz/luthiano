@@ -1,7 +1,10 @@
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import TableRow from '@/Components/Product/TableRow';
+import useItemName from '@/hooks/useItemName';
 
 export default function Table({ items, onDragEnd, direction }) {
+  const { Singular } = useItemName();
+
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="overflow-x-auto">
@@ -9,7 +12,7 @@ export default function Table({ items, onDragEnd, direction }) {
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" className="px-3 py-3 md:px-6">Ordem</th>
-              <th scope="col" className="px-3 py-3 md:px-6">Peça</th>
+              <th scope="col" className="px-3 py-3 md:px-6">{Singular}</th>
               <th scope="col" className="hidden px-3 py-3 md:table-cell md:px-6">Categoria</th>
               <th scope="col" className="hidden px-3 py-3 md:table-cell md:px-6">Preço</th>
               <th scope="col" className="px-3 py-3 md:px-6">Situação</th>

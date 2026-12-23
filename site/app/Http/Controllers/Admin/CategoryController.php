@@ -49,7 +49,7 @@ class CategoryController extends Controller
     {
         if ($category->products()->exists()) {
             return redirect()->route('category.index')
-                ->with('warning', 'Esta categoria tem peças. Mova ou exclua as peças antes.');
+                ->with('warning', 'Esta categoria não está vazia. Mova ou exclua o que há nela antes.');
         }
 
         $this->categoryRepo->destroy($category->id);

@@ -49,7 +49,7 @@ export default function DeleteUserForm({ className = '' }) {
                 <h2 className="text-lg font-medium text-gray-900">Excluir conta</h2>
 
                 <p className="mt-1 text-sm text-gray-600">
-                    Você perde o acesso ao painel. As peças e o conteúdo do site continuam no ar.
+                    Você perde o acesso ao painel. O catálogo e o conteúdo do site continuam no ar.
                 </p>
             </header>
 

@@ -37,7 +37,7 @@ const reasonLabels = {
 const eventLabels = {
   Lead: 'Clique no WhatsApp',
   PageView: 'Página vista',
-  ViewContent: 'Peça vista',
+  ViewContent: 'Item visto',
 };
 
 function formatDate(value) {

@@ -49,7 +49,7 @@ class ProductController extends Controller
         ]);
         $this->photos->add($product, $request->validated('files') ?? []);
 
-        return redirect()->route('product.index')->with('success', 'Peça salva.');
+        return redirect()->route('product.index')->with('success', 'Cadastro salvo.');
     }
 
     public function edit(Product $product): Response
@@ -65,14 +65,14 @@ class ProductController extends Controller
         $this->productRepo->update($product->id, $this->attributesFrom($request, $product));
         $this->photos->add($product, $request->validated('files') ?? []);
 
-        return redirect()->route('product.index')->with('success', 'Peça salva.');
+        return redirect()->route('product.index')->with('success', 'Cadastro salvo.');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
         $this->productRepo->destroy($product->id);
 
-        return redirect()->route('product.index')->with('success', 'Peça excluída.');
+        return redirect()->route('product.index')->with('success', 'Cadastro excluído.');
     }
 
     public function sort(Request $request): HttpResponse

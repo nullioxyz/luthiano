@@ -23,7 +23,7 @@ const labels = {
   site_page_view: 'Página vista',
   page_home: 'Abriu a página inicial',
   page_catalog: 'Abriu o acervo',
-  page_product_detail: 'Abriu uma peça',
+  page_product_detail: 'Abriu um item do catálogo',
   generate_lead: 'Clique no WhatsApp',
   page_not_found: 'Abriu um link que saiu do ar',
   consent_preferences_updated: 'Escolha de cookies',

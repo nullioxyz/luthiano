@@ -48,15 +48,25 @@ O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `them
 ### 3. Ajuste a configuração
 
 - `.env`: `APP_NAME`, `APP_URL`, `SITE_CATALOG_PATH` (o `/acervo` do endereço), `DB_DATABASE`, `MEDIA_PREFIX` (pasta do cliente no Spaces), contas de acesso e, se houver, Google Analytics e Facebook **do novo cliente**.
-- `config/site.php`: título do catálogo e tipos de conteúdo do menu "Conteúdo do site".
+- `config/site.php`: como o painel chama o que é vendido (`item`, hoje "peça"), título do catálogo e tipos de conteúdo do menu "Conteúdo do site".
 - `database/seeders`: categorias iniciais.
 - `docker-compose.yml`: o serviço se chama `luthiano`. Se trocar, troque também `APP_SERVICE`.
 
 ### 4. Remova o conteúdo de demonstração
 
-`CATALOG_DEMO=true` mostra as peças fixas da Luthiano. Em outro cliente, mantenha `CATALOG_DEMO=false` e apague `app/Services/DemoCatalogService.php`, `config/catalog.php`, `database/data/catalog.php`, `public/images/catalogo`, a escolha do serviço em `AppServiceProvider` e os testes que usam a demonstração.
+`CATALOG_DEMO=true` mostra, sem passar pelo banco, as peças fixas da Luthiano. Em outro cliente, mantenha `CATALOG_DEMO=false` e apague `app/Services/DemoCatalogService.php`, `config/catalog.php`, `database/data/catalog.php`, `public/images/catalogo`, a escolha do serviço em `AppServiceProvider` e os testes que usam a demonstração.
 
-### 5. Preencha pelo painel
+### 5. Cadastre o catálogo de uma vez (opcional)
+
+Se o cliente mandar uma lista pronta, em vez de apagar os arquivos do passo 4, troque o conteúdo de `database/data/catalog.php` e as fotos de `public/images/catalogo` (`1100/<slug>.jpg` e, para a segunda foto, `detalhes/<slug>.jpg`) e rode:
+
+```bash
+./vendor/bin/sail artisan db:seed --class=CatalogSeeder
+```
+
+Ele cadastra categorias, peças, fotos e configurações. Rodar de novo só inclui o que falta: o que foi alterado ou excluído pelo painel fica como está. Depois, os arquivos do passo 4 podem ser apagados junto com o seeder e o teste dele.
+
+### 6. Preencha pelo painel
 
 WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descrição para buscadores ficam em Configurações. Peças, categorias e textos de apresentação têm menus próprios.
 

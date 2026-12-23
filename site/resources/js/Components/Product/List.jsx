@@ -10,7 +10,7 @@ export default function List({ items }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {rows.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-slate-500">Nenhuma peça cadastrada. Toque em Adicionar para criar a primeira.</p>
+        <p className="px-5 py-10 text-center text-sm text-slate-500">A lista está vazia. Toque em Adicionar para começar.</p>
       ) : (
         <Table items={rows} onDragEnd={onDragEnd} direction={direction} />
       )}
