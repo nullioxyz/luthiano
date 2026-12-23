@@ -76,7 +76,7 @@ export const videos = {
   text: 'Vídeos da oficina e dos instrumentos. Toque em um e role para ver os próximos.',
   empty: 'Os primeiros vídeos da oficina chegam em breve.',
   retry: 'Carregar mais vídeos',
-  button: 'Falar sobre este vídeo',
+  button: 'Falar sobre este vídeo no WhatsApp',
   back: 'Voltar para todos os vídeos',
   play: 'Tocar o vídeo',
   pause: 'Pausar o vídeo',

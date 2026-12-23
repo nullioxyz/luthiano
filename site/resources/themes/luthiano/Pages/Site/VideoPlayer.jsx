@@ -51,15 +51,15 @@ function Reel({ video, site, active, muted, onBlocked }) {
       <button type="button" className="reel__toque" onClick={toggle} aria-label={paused ? texts.play : texts.pause}>
         {active && paused && <span className="video__icone"><Icon name="play" size={26} /></span>}
       </button>
-      <div className="reel__texto">
+      <div className={`reel__texto ${open ? 'aberto' : ''}`}>
         <h1>{video.title}</h1>
         {video.description && (
-          <button type="button" className={open ? 'aberto' : ''} aria-expanded={open} onClick={() => setOpen(!open)}>{video.description}</button>
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{video.description}</button>
         )}
-        <WhatsappLink className="btn btn--amb" number={site.whatsapp} message={messages.video(video)}>
-          <Icon name="chat" />{texts.button}
-        </WhatsappLink>
       </div>
+      <WhatsappLink className="reel__zap" number={site.whatsapp} message={messages.video(video)} aria-label={texts.button} title={texts.button}>
+        <Icon name="whatsapp" size={24} />
+      </WhatsappLink>
     </>
   );
 }
