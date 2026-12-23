@@ -2,7 +2,7 @@ import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import TableRow from '@/Components/Product/TableRow';
 import useItemName from '@/hooks/useItemName';
 
-export default function Table({ items, onDragEnd, direction }) {
+export default function Table({ items, firstPosition, onDragEnd, direction }) {
   const { Singular } = useItemName();
 
   return (
@@ -30,6 +30,7 @@ export default function Table({ items, onDragEnd, direction }) {
                         dragProps={draggable.draggableProps}
                         dragHandleProps={draggable.dragHandleProps}
                         item={item}
+                        position={firstPosition + index}
                       />
                     )}
                   </Draggable>

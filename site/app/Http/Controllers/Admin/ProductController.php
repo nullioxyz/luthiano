@@ -17,6 +17,8 @@ use Inertia\Response;
 
 class ProductController extends Controller
 {
+    private const PER_PAGE = 80;
+
     public function __construct(
         private readonly ProductRepository $productRepo,
         private readonly CategoryRepository $categoryRepo,
@@ -30,7 +32,7 @@ class ProductController extends Controller
                 ->with(['category', 'media'])
                 ->orderBy('order', 'asc')
                 ->orderBy('id', 'asc')
-                ->paginate(80),
+                ->paginate(self::PER_PAGE),
         ]);
     }
 
@@ -56,6 +58,8 @@ class ProductController extends Controller
     {
         return Inertia::render('Product/Edit', [
             'product' => $product->load('media'),
+            'position' => $this->productRepo->position($product),
+            'total' => Product::count(),
             'categories' => $this->categoryRepo->toSelectCategories(),
         ]);
     }
@@ -65,7 +69,14 @@ class ProductController extends Controller
         $this->productRepo->update($product->id, $this->attributesFrom($request, $product));
         $this->photos->add($product, $request->validated('files') ?? []);
 
-        return redirect()->route('product.index')->with('success', 'Cadastro salvo.');
+        if ($position = $request->validated('position')) {
+            $this->productRepo->moveTo($product, (int) $position);
+        }
+
+        // Volta para a página da lista em que a peça está.
+        $page = (int) ceil($this->productRepo->position($product) / self::PER_PAGE);
+
+        return redirect()->route('product.index', $page > 1 ? ['page' => $page] : [])->with('success', 'Cadastro salvo.');
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -97,7 +108,7 @@ class ProductController extends Controller
     private function attributesFrom(ProductRequest $request, ?Product $product = null): array
     {
         return [
-            ...Arr::except($request->validated(), ['files', 'sold']),
+            ...Arr::except($request->validated(), ['files', 'sold', 'position']),
             // Preserva a data da venda ao editar uma peça já vendida.
             'sold_at' => $request->boolean('sold') ? ($product?->sold_at ?? now()) : null,
         ];

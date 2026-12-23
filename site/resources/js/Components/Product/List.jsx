@@ -3,7 +3,7 @@ import Table from '@/Components/Product/Table';
 import { useReorder } from '@/hooks/useReorder';
 import request from '@/Services/requests';
 
-export default function List({ items }) {
+export default function List({ items, firstPosition }) {
   const onSave = useCallback((order) => request.post(route('product.sort'), { order }), []);
   const { items: rows, onDragEnd, direction } = useReorder(items, { onSave });
 
@@ -12,7 +12,7 @@ export default function List({ items }) {
       {rows.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-slate-500">A lista está vazia. Toque em Adicionar para começar.</p>
       ) : (
-        <Table items={rows} onDragEnd={onDragEnd} direction={direction} />
+        <Table items={rows} firstPosition={firstPosition} onDragEnd={onDragEnd} direction={direction} />
       )}
     </div>
   );

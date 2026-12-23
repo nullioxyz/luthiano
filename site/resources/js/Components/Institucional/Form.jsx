@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { FORM_ID } from '@/Components/Buttons/SaveButton';
 import FormCard from '@/Components/FormCard';
 import FormCheckbox from '@/Components/FormCheckbox';
 import FormField from '@/Components/FormField';
@@ -7,6 +8,7 @@ import InputLabel from '@/Components/InputLabel';
 import PhotoFields from '@/Components/Files/PhotoFields';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SelectDefault from '@/Components/SelectDefault';
+import { focusFirstError } from '@/helpers/form';
 
 export default function Form({ institucional, sections }) {
   const form = useForm({
@@ -21,14 +23,15 @@ export default function Form({ institucional, sections }) {
 
   const submit = (event) => {
     event.preventDefault();
+    if (form.processing) return;
     form.post(
       institucional ? route('institucional.update', institucional.slug) : route('institucional.store'),
-      { preserveScroll: true },
+      { preserveScroll: true, onError: focusFirstError },
     );
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       <FormCard title="Conteúdo">
         <div>
           <InputLabel>Seção</InputLabel>

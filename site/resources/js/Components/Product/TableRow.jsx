@@ -5,7 +5,7 @@ import DeleteButton from '@/Components/Buttons/DeleteButton/Index';
 import { formatPrice, productName } from '@/helpers/catalog';
 import { fileUrl } from '@/helpers/images';
 
-const TableRow = forwardRef(function TableRow({ item, dragProps, dragHandleProps }, ref) {
+const TableRow = forwardRef(function TableRow({ item, position, dragProps, dragHandleProps }, ref) {
   const status = [
     item.active ? 'No ar' : 'Fora do ar',
     item.sold_at && 'Vendido',
@@ -17,7 +17,10 @@ const TableRow = forwardRef(function TableRow({ item, dragProps, dragHandleProps
   return (
     <tr ref={ref} {...dragProps} className="border-b border-slate-200 bg-white">
       <td className="cursor-grab px-2 py-4 md:px-6" {...dragHandleProps} title="Arraste para ordenar">
-        <Bars3Icon className="h-5 w-5 text-slate-400" />
+        <div className="flex flex-col items-center gap-0.5 md:flex-row md:gap-2">
+          <Bars3Icon className="h-5 w-5 text-slate-400" />
+          <span className="text-xs tabular-nums text-slate-500">{position}</span>
+        </div>
       </td>
       <td className="px-2 py-4 md:px-6 font-medium text-slate-700">
         <Link href={route('product.edit', item.slug)} className="flex items-center gap-3">

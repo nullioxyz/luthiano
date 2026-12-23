@@ -15,7 +15,7 @@ export default function Index({ auth, products }) {
         <div className="mb-5 flex justify-end">
           <AddButton url={route('product.create')} />
         </div>
-        <List items={products.data} />
+        <List items={products.data} firstPosition={products.from} />
         <Pagination meta={products} links={products.links} />
       </div>
     </AuthenticatedLayout>

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Repositories\Product\ProductRepository;
 use App\Services\PhotoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -130,6 +131,34 @@ class CatalogAdminTest extends TestCase
 
         $this->assertSame([1, 2, 3, 4], Product::orderBy('order')->pluck('order')->map(fn ($order) => (int) $order)->all());
         $this->assertSame([$a->id, $b->id, $d->id, $c->id], Product::orderBy('order')->pluck('id')->all());
+    }
+
+    public function test_product_moves_to_another_page_by_its_position(): void
+    {
+        $products = Product::factory()->count(82)->sequence(fn ($sequence) => ['order' => $sequence->index + 1])->create();
+        $product = $products->last();
+        $this->actingAs(User::factory()->create());
+
+        $save = fn (array $extra = []) => $this->post(route('product.update', $product), [
+            'category_id' => $product->category_id, 'title' => $product->title, 'active' => 1, 'featured' => 0, 'sold' => 0, ...$extra,
+        ])->assertSessionHasNoErrors();
+        $position = fn () => (new ProductRepository(new Product))->position($product);
+
+        $this->get(route('product.edit', $product))
+            ->assertInertia(fn ($page) => $page->where('position', 82)->where('total', 82));
+
+        $save()->assertRedirect(route('product.index', ['page' => 2]));
+        $this->assertSame(82, $position());
+
+        $save(['position' => 2])->assertRedirect(route('product.index'));
+        $this->assertSame(2, $position());
+        $this->assertSame(range(1, 82), Product::orderBy('order')->pluck('order')->map(fn ($order) => (int) $order)->all());
+        $this->assertSame($products[1]->id, Product::where('order', 3)->sole()->id);
+
+        $save(['position' => 500])->assertRedirect(route('product.index', ['page' => 2]));
+        $this->assertSame(82, $position());
+
+        $this->post(route('product.update', $product), ['position' => 0])->assertSessionHasErrors('position');
     }
 
     public function test_photo_goes_to_the_shared_disk_inside_the_project_folder(): void

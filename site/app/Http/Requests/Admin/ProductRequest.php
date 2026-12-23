@@ -44,6 +44,7 @@ class ProductRequest extends FormRequest
             'active' => ['required', 'boolean'],
             'featured' => ['required', 'boolean'],
             'sold' => ['required', 'boolean'],
+            'position' => ['nullable', 'integer', 'min:1'],
             'files' => ['nullable', 'array', 'max:10'],
             'files.*' => ['image', 'mimes:jpeg,png,jpg', 'max:10240'],
         ];
@@ -66,6 +67,7 @@ class ProductRequest extends FormRequest
             'badges.*' => 'selo',
             'max_installments' => 'parcelas',
             'payment_note' => 'observação de pagamento',
+            'position' => 'posição na lista',
             'files' => 'fotos',
             'files.*' => 'foto',
         ];

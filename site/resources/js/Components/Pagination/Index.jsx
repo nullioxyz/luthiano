@@ -8,7 +8,6 @@ export default function Pagination({ meta, links }) {
       <div className="flex w-full justify-between gap-2 sm:hidden">
         <Link
           href={meta?.prev_page_url || "#"}
-          preserveScroll
           preserveState
           className={`flex-1 rounded-lg border px-3 py-2 text-center text-sm font-medium ${
             meta?.prev_page_url
@@ -20,7 +19,6 @@ export default function Pagination({ meta, links }) {
         </Link>
         <Link
           href={meta?.next_page_url || "#"}
-          preserveScroll
           preserveState
           className={`flex-1 rounded-lg border px-3 py-2 text-center text-sm font-medium ${
             meta?.next_page_url
@@ -37,7 +35,6 @@ export default function Pagination({ meta, links }) {
           <Link
             key={idx}
             href={link.url || "#"}
-            preserveScroll
             preserveState
             className={`rounded-lg border px-3 py-2 text-sm font-medium ${
               link.active
