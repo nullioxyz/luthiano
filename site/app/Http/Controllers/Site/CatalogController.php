@@ -17,8 +17,7 @@ class CatalogController extends Controller
     public function index(): Response
     {
         return Inertia::render('Site/Catalog', [
-            'site' => $this->catalog->settings(),
-            'navigation' => $this->catalog->navigation(),
+            ...$this->catalog->layout(),
             'categories' => $this->catalog->categories(),
             'meta_title' => config('site.titles.catalog'),
         ]);
@@ -26,8 +25,7 @@ class CatalogController extends Controller
 
     public function show(Request $request, string $slug): Response|HttpResponse
     {
-        $site = $this->catalog->settings();
-        $shared = ['site' => $site, 'navigation' => $this->catalog->navigation()];
+        $shared = $this->catalog->layout();
         $product = $this->catalog->find($slug);
 
         if (! $product) {
@@ -43,7 +41,7 @@ class CatalogController extends Controller
         return Inertia::render('Site/Product', [
             ...$shared,
             'product' => $product,
-            'payment' => $product->paymentTerms($site),
+            'payment' => $product->paymentTerms($shared['site']),
             'related' => $this->catalog->related($product),
             'meta_title' => trim("{$product->brand} {$product->title}"),
             'meta_description' => Str::limit($product->description ?: $product->subtitle, 160) ?: null,

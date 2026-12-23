@@ -10,10 +10,10 @@ Catálogo de instrumentos da Luthiano, luthieria de Campo Grande/MS. O propriet�
 
 O código nasceu de uma cópia do site da Solztt (estúdio de tatuagem). Idiomas, portfólio, desenhos, temas, redes sociais e formulário de contato já foram removidos, com tabelas e telas. O site é só em português e o contato é só pelo WhatsApp.
 
-- O admin funciona para peças, categorias, conteúdo do site e configurações.
-- As páginas públicas (home, acervo, peça) já usam o visual de `../template`, no tema escuro.
+- O admin funciona para peças, categorias, vídeos, conteúdo do site e configurações.
+- As páginas públicas (home, acervo, peça, sobre, serviços, vídeos) já usam o visual de `../template`, no tema escuro.
 - O site público lê o banco (`CatalogService`), ou seja, o que está no painel. `CATALOG_DEMO=true` troca isso pelo conteúdo fixo de `database/data/catalog.php`, sem gravar nada.
-- `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e texto do luthier, conferidos com o PDF do cliente). Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Não há tela de cadastro de contas; fora do ambiente local, a senha precisa vir do `.env`.
+- `artisan migrate --seed` prepara um banco novo, inclusive o de produção: contas de acesso (`UserSeeder`, com dados de `config/accounts.php`) e dados iniciais (`CatalogSeeder`: 34 peças com fotos, categorias, configurações e textos de Sobre, Luthier e Serviços). Peças e textos da oficina vêm do PDF; os serviços ainda precisam ser confirmados com o dono. Rodar de novo só inclui o que falta; nada do que foi editado ou excluído muda. Não há tela de cadastro de contas; fora do ambiente local, a senha precisa vir do `.env`.
 - Ainda herdados da Solztt, para rever na etapa de deploy: `docker-compose-prod.yml`, `docs/migracao-digitalocean.md` e `scripts/deploy-laravel-remote.sh`. Não use como referência.
 - O admin está todo em português. Textos do Laravel (login, validação, e-mails) ficam em `resources/lang/pt` e `resources/lang/pt.json`; regra de validação nova precisa da mensagem em `validation.php`.
 
@@ -41,7 +41,7 @@ O serviço da aplicação no `docker-compose.yml` se chama `luthiano`, não `lar
 
 ## Estrutura
 
-- `routes/web.php`: público (`/`, `/acervo`, `/acervo/{slug}`, `/media/{uuid}`, `/sitemap.xml`) e admin sob `/gestao`, com middleware `auth`; rotas de login em `routes/auth.php`. O `/acervo` vem de `SITE_CATALOG_PATH`: gere links com `route()`.
+- `routes/web.php`: público (`/`, `/acervo`, `/acervo/{slug}`, `/sobre`, `/servicos`, `/na-bancada`, `/na-bancada/{slug}`, `/media/{uuid}`, `/sitemap.xml`) e admin sob `/gestao`, com middleware `auth`; rotas de login em `routes/auth.php`. O `/acervo` vem de `SITE_CATALOG_PATH`: gere links com `route()`.
 - `app/Http/Controllers/{Site,Admin}`: controllers públicos e do admin.
 - `app/Http/Requests/Admin`: validação sempre em Form Request.
 - `app/Repositories/<Entidade>`: acesso a dados, herdando de `BaseRepository`.
@@ -78,9 +78,12 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 - **Categoria** (`category`): Guitarras, Baixos, Violões & cia, Amplificadores, Pedais.
 - **Configurações** (`site_setting`): registro único, lido por `SiteSetting::current()`. SEO padrão, texto do hero, WhatsApp, Instagram, endereço, horário, condições e garantia.
 - **Sobre, Serviços e Luthier** (`institucional`): separados por `section` (`about`, `service`, `luthier`). O luthier usa `description` e `description_secondary`. Os tipos vêm de `config/site.php`; as páginas recebem todos por `CatalogService::sections()`.
+- **Páginas além do catálogo**: endereço, nome no menu e descrição em `config('site.pages')` (`/servicos`, `/na-bancada`, `/sobre`). `CatalogService::pages()` só devolve as que têm conteúdo, para menu, rodapé e sitemap. Todo controller público espalha `CatalogService::layout()`.
+- **Vídeos** (model `Video`): usam a tabela `institucional` com `section = video`, escondida do model `Institucional` por escopo global. Coleções `video` (arquivo) e `video-cover` (capa). `PlayableVideo` recusa HEVC. A grade é `Site/Videos`; a sequência em tela cheia, `Site/VideoPlayer`, com um endereço por vídeo.
 - **Imagens**: sempre media-library, com a trait `HasPhotos` e a constante `MEDIA_COLLECTION` do model. Não crie coluna de imagem.
   - Com `APP_ENV=local`, as fotos ficam em `storage/app/public` e são processadas na hora, sem worker. Fora disso, vão para o disco `spaces` pela fila (`QUEUE_CONNECTION`), que precisa de um worker. `MEDIA_DISK` troca o disco.
   - São servidas por `/media/{uuid}`; não dependem de `storage:link`.
+  - Vídeo não passa pela fila nem é convertido no servidor (o droplet previsto tem 1 GB). A capa é tirada no navegador (`helpers/video.js`). `FileController` redireciona para o Spaces; no disco local, entrega em trechos.
   - Model com foto precisa ordenar a relação `media()` por `order_column`: a primeira é a capa.
 - **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também vê a fila de envios e os eventos do Facebook (`can:super-admin`). `role` não é preenchível em massa.
 - **Datas**: fuso `America/Campo_Grande`. Data que vem do navegador chega em UTC e precisa ser convertida antes de salvar.

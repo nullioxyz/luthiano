@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * Dados iniciais do site: grava no banco as categorias, peças, fotos e configurações de
+ * Dados iniciais do site: grava no banco as categorias, peças, fotos, textos e configurações de
  * database/data/catalog.php. Roda com `migrate --seed` ou sozinho:
  *
  *     php artisan db:seed --class=CatalogSeeder
@@ -33,11 +33,11 @@ class CatalogSeeder extends Seeder
             SiteSetting::create($data['settings']);
         }
 
-        if (! Institucional::withTrashed()->where('section', 'luthier')->exists()) {
-            DB::transaction(function () use ($data) {
-                $luthier = Institucional::create([...Arr::except($data['luthier'], 'photo'), 'section' => 'luthier', 'active' => true]);
-                $this->addPhoto($luthier, "1100/{$data['luthier']['photo']}");
-            });
+        // Por seção: se já houver um serviço cadastrado, por exemplo, nenhum outro entra.
+        foreach (collect($data['institucional'])->groupBy('section') as $section => $items) {
+            if (! Institucional::withTrashed()->where('section', $section)->exists()) {
+                DB::transaction(fn () => $items->each(fn (array $item, int $index) => $this->createInstitucional($item, $index + 1)));
+            }
         }
 
         $created = 0;
@@ -55,7 +55,16 @@ class CatalogSeeder extends Seeder
             }
         }
 
-        $this->command?->info("{$created} cadastros novos no catálogo.");
+        $this->command?->info("{$created} peças novas no catálogo.");
+    }
+
+    private function createInstitucional(array $item, int $order): void
+    {
+        $institucional = Institucional::create([...Arr::except($item, 'photo'), 'order' => $order, 'active' => true]);
+
+        if (isset($item['photo'])) {
+            $this->addPhoto($institucional, "1100/{$item['photo']}");
+        }
     }
 
     private function createProduct(array $item, string $categoryTitle, int $categoryOrder, int $order): void

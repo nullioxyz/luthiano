@@ -11,12 +11,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
-/** Entrega as fotos: /media/{uuid}?size=sm|md|lg&format=jpg|webp. */
+/** Entrega as fotos (/media/{uuid}?size=sm|md|lg&format=jpg|webp) e os vídeos (/media/{uuid}). */
 class FileController extends Controller
 {
+    /** Cada resposta de vídeo leva no máximo este trecho; o navegador pede o seguinte sozinho. */
+    private const VIDEO_CHUNK = 2 * 1024 * 1024;
+
     public function index(Request $request, string $uuid): Response
     {
         $media = Media::findByUuid($uuid) ?? abort(404);
+
+        if (str_starts_with((string) $media->mime_type, 'video/')) {
+            return $this->video($media, $request);
+        }
+
         $conversion = $this->conversion($media, $request);
 
         $response = new StreamedResponse(headers: [
@@ -40,6 +48,29 @@ class FileController extends Controller
             fpassthru($stream);
             fclose($stream);
         });
+    }
+
+    /**
+     * No Spaces, o celular busca o vídeo direto de lá, sem passar pelo servidor do site. No disco
+     * local, sai em trechos, para um vídeo aberto não prender o PHP até o fim.
+     */
+    private function video(Media $media, Request $request): Response
+    {
+        $disk = Storage::disk($media->disk);
+        $path = $media->getPathRelativeToRoot();
+
+        if (config("filesystems.disks.{$media->disk}.driver") !== 'local') {
+            return redirect()->away($disk->temporaryUrl($path, now()->addHours(6)))->setPrivate()->setMaxAge(3600);
+        }
+
+        abort_unless($disk->exists($path), 404);
+
+        if (preg_match('/^bytes=(\d+)-(\d*)$/', (string) $request->header('Range'), $range)) {
+            $last = $range[1] + self::VIDEO_CHUNK - 1;
+            $request->headers->set('Range', "bytes={$range[1]}-".($range[2] === '' ? $last : min($last, (int) $range[2])));
+        }
+
+        return response()->file($disk->path($path), ['Content-Type' => 'video/mp4', 'Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
     /** O tamanho pedido, ou o mais próximo já processado. Vazio é o arquivo original. */

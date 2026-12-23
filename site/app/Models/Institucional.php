@@ -33,6 +33,12 @@ class Institucional extends Model implements HasMedia
 
     protected $casts = ['active' => 'boolean'];
 
+    /** Os vídeos usam a mesma tabela, pelo model Video. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('without-videos', fn (Builder $query) => $query->where('section', '!=', Video::SECTION));
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('active', true)->orderBy('order')->orderBy('id');

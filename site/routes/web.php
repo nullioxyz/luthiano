@@ -10,17 +10,23 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QueueMonitorController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Site\AnalyticsController;
 use App\Http\Controllers\Site\CatalogController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MetaTrackingController;
+use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
 Route::get(config('site.catalog_path'), [CatalogController::class, 'index'])->name('site.catalog');
 Route::get(config('site.catalog_path').'/{slug}', [CatalogController::class, 'show'])->name('site.product');
+Route::get(config('site.pages.about.path'), [PageController::class, 'about'])->name('site.about');
+Route::get(config('site.pages.services.path'), [PageController::class, 'services'])->name('site.services');
+Route::get(config('site.pages.videos.path'), [PageController::class, 'videos'])->name('site.videos');
+Route::get(config('site.pages.videos.path').'/{slug}', [PageController::class, 'video'])->name('site.video');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
 Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
 
@@ -63,6 +69,15 @@ Route::prefix('gestao')->group(function () {
             Route::post('/save/{institucional}', [InstitucionalController::class, 'update'])->name('institucional.update');
             Route::delete('/delete/{institucional}', [InstitucionalController::class, 'destroy'])->name('institucional.delete');
             Route::delete('/delete-file/{fileId}/{institucional}', [InstitucionalController::class, 'destroyFile'])->name('institucional.removeFile');
+        });
+
+        Route::prefix('videos')->group(function () {
+            Route::get('/', [VideoController::class, 'index'])->name('video.index');
+            Route::get('/create', [VideoController::class, 'create'])->name('video.create');
+            Route::post('/store', [VideoController::class, 'store'])->name('video.store');
+            Route::get('/edit/{video}', [VideoController::class, 'edit'])->name('video.edit');
+            Route::post('/save/{video}', [VideoController::class, 'update'])->name('video.update');
+            Route::delete('/delete/{video}', [VideoController::class, 'destroy'])->name('video.delete');
         });
 
         Route::prefix('categories')->group(function () {

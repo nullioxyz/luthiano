@@ -30,7 +30,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
 /* ====================== HEADER FIXO ====================== */
 /* Celular: uma linha só — logo | menu de categorias | WhatsApp.
    O WhatsApp é a ação do site, então nunca sai da tela; as categorias
-   recolhem num painel. A partir de 900px as abas voltam para a barra. */
+   recolhem num painel. A partir de 1024px as abas voltam para a barra. */
 .cabeca{position:fixed;inset:0 0 auto 0;z-index:500;height:var(--topo);
   background:var(--fundo-cabeca);border-bottom:1px solid var(--linha);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -38,7 +38,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
   display:flex;align-items:center;gap:10px}
 .marca{flex:none;display:flex;align-items:center;margin-right:auto}
 .marca img{height:26px;width:auto}
-@media(min-width:900px){.marca img{height:32px}.marca{margin-right:0}}
+@media(min-width:1024px){.marca img{height:32px}.marca{margin-right:0}}
 
 /* --- botão do menu (só no celular) --- */
 .menu-btn{flex:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;
@@ -52,19 +52,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
 .menu-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 /* só some em telas muito estreitas; em 360+ o rótulo cabe */
 @media(max-width:344px){.menu-btn span{display:none}.menu-btn{padding:10px 12px}}
-@media(min-width:900px){.menu-btn{display:none}}
+@media(min-width:1024px){.menu-btn{display:none}}
 
 /* --- painel de categorias (celular) --- */
 .menu{position:absolute;top:100%;left:0;right:0;
   background:var(--carvao);border-bottom:1px solid var(--linha);
   box-shadow:var(--sombra-menu);
-  max-height:min(70svh,460px);overflow-y:auto;
+  max-height:calc(100svh - var(--topo) - 16px);overflow-y:auto;
   display:none}
 .menu.aberto{display:block}
 .menu-fundo{position:fixed;inset:var(--topo) 0 0 0;z-index:490;background:var(--fundo-menu);
   display:none}
 .menu-fundo.aberto{display:block}
-@media(min-width:900px){
+@media(min-width:1024px){
   .menu{position:static;display:contents}
   .menu-fundo{display:none!important}
 }
@@ -83,7 +83,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
   color:var(--sobre-ambar);background:var(--ambar);border-color:var(--ambar);font-weight:600}
 .aba .n{font-size:12px;opacity:.72;font-variant-numeric:tabular-nums}
 
-@media(min-width:900px){
+@media(min-width:1024px){
   /* barra única: logo | abas | WhatsApp */
   .cabeca__in{gap:16px}
   .abas{flex-direction:row;align-items:center;gap:4px;flex:1;
@@ -510,10 +510,89 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
 .pagina{padding-top:var(--topo);min-height:60svh}
 .rodape button{font:inherit;color:var(--mudo);background:none;border:0;padding:9px 0;cursor:pointer;
   font-size:13px;text-decoration:underline;text-underline-offset:4px}
-.servicos{display:grid;gap:clamp(20px,4vw,34px);grid-template-columns:1fr;margin-top:18px}
-@media(min-width:760px){.servicos{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.servicos h3{font-size:21px;margin:12px 0 6px}
+/* páginas no menu: separadas das categorias por um fio */
+.aba__pagina:not(.aba__pagina + .aba__pagina){border-top:1px solid var(--linha);margin-top:8px;padding-top:8px}
+@media(min-width:1024px){
+  .aba__pagina:not(.aba__pagina + .aba__pagina){border-top:0;border-left:1px solid var(--linha-2);margin:0 0 0 6px;padding:0 0 0 10px}
+}
+@media(min-width:1024px) and (max-width:1139px){.abas{gap:0}.aba{padding:9px 10px}}
+.rodape__paginas{display:flex;flex-wrap:wrap;gap:0 18px}
+
+/* ====================== SOBRE, SERVIÇOS E VÍDEOS ====================== */
+.cabecalho{padding:clamp(30px,6vw,60px) 0 clamp(20px,4vw,34px)}
+.cabecalho h1,.pagina--textos h1{font-size:clamp(30px,7.4vw,52px);margin:0 0 .4em}
+.cabecalho p{font-size:clamp(15px,3.4vw,17px);max-width:56ch;margin:0}
+.pagina--textos .quem:first-child{border-top:0}
+.quem__acoes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.ligacao{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:14px;
+  color:var(--ambar-claro);text-underline-offset:5px;text-decoration-thickness:1px}
+.ligacao:hover{color:var(--creme)}
+
+.servicos{list-style:none;margin:0 0 clamp(50px,9vw,90px);padding:0;border-bottom:1px solid var(--linha)}
+.servicos li{display:grid;gap:14px;padding:clamp(20px,4vw,30px) 0;border-top:1px solid var(--linha)}
+.servicos h2{font-size:clamp(22px,5.4vw,30px);margin:0 0 .3em}
+.servicos p{margin:0;font-size:15px;max-width:60ch}
 .servicos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+.servicos .btn{justify-self:start}
+@media(min-width:760px){
+  .servicos li{display:flex;align-items:center;gap:clamp(22px,4vw,46px)}
+  .servicos li>div{flex:1}
+  .servicos img{width:220px}
+}
+
+.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.8vw,18px);
+  list-style:none;margin:0;padding:0 0 clamp(50px,9vw,90px)}
+@media(min-width:700px){.videos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.videos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.video{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;border-radius:var(--r);
+  background:var(--poco);color:var(--sobre-foto);text-decoration:none;isolation:isolate}
+.video img,.video video{width:100%;height:100%;object-fit:cover;pointer-events:none;
+  transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.video:hover img{transform:scale(1.04)}
+.video::after{content:"";position:absolute;inset:45% 0 0;
+  background:linear-gradient(180deg,transparent,rgba(var(--base-rgb),.9))}
+.video__icone{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+  background:rgba(var(--base-rgb),.55);color:var(--sobre-foto);backdrop-filter:blur(6px)}
+.video .video__icone{position:absolute;right:10px;top:10px;width:38px;height:38px}
+.video__titulo{position:absolute;z-index:1;inset:auto 12px 12px;font-family:var(--serif);
+  font-size:clamp(17px,4.2vw,21px);line-height:1.2;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
+/* um vídeo por tela; a rolagem sempre para em um deles */
+body:has(.reels){overflow:hidden}
+body:has(.reels)::after{display:none}
+.reels{position:fixed;inset:0;z-index:590;background:#000;color:var(--sobre-foto)}
+.reels__lista{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.reels__lista::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;justify-content:center;isolation:isolate}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000}
+.reel::after{content:"";position:absolute;inset:55% 0 0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
+.reel__toque{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
+  background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reel__toque .video__icone{width:72px;height:72px}
+.reel__toque:focus-visible{outline-offset:-6px}
+.reel__texto{position:absolute;z-index:2;inset:auto 0 0;pointer-events:none;
+  padding:0 var(--folga) calc(22px + env(safe-area-inset-bottom))}
+.reel__texto h1{font-size:clamp(21px,5.6vw,28px);color:var(--sobre-foto);margin:0 0 6px}
+.reel__texto button,.reel__texto a{pointer-events:auto}
+.reel__texto button{font:inherit;font-size:14.5px;line-height:1.5;text-align:left;white-space:pre-line;color:var(--sobre-foto-2);
+  background:none;border:0;padding:0;margin:0 0 14px;cursor:pointer;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.reel__texto button.aberto{display:block;max-height:40svh;overflow-y:auto}
+.reel__texto .btn{display:flex;width:max-content}
+.reels .seta{position:absolute;z-index:3;text-decoration:none}
+.reels .seta:disabled{opacity:.35;cursor:default}
+.reels__voltar{left:var(--folga);top:calc(14px + env(safe-area-inset-top))}
+.reels__som{right:var(--folga);top:calc(14px + env(safe-area-inset-top))}
+.reels__passos{display:none}
+.reels :focus-visible{outline-color:var(--foco-foto)}
+@media(min-width:760px){
+  .reel{width:min(100%,calc(100svh*9/16));margin:0 auto}
+  .reels__passos{display:grid;gap:10px;position:absolute;right:var(--folga);top:50%;translate:0 -50%}
+  .reels .reels__passos .seta{position:static}
+}
 .sub,.servicos p{white-space:pre-line}
 
 /* ====================== AVISO DE COOKIES ====================== */

@@ -19,7 +19,7 @@ class ThemeTest extends TestCase
         $this->assertContains(resource_path('themes/'.config('site.theme')), $themes);
 
         foreach ($themes as $theme) {
-            foreach (['theme.js', 'theme.css', 'Pages/Site/Home.jsx', 'Pages/Site/Catalog.jsx', 'Pages/Site/Product.jsx', 'Pages/Site/ProductNotFound.jsx'] as $file) {
+            foreach (['theme.js', 'theme.css', 'Pages/Site/Home.jsx', 'Pages/Site/Catalog.jsx', 'Pages/Site/Product.jsx', 'Pages/Site/ProductNotFound.jsx', 'Pages/Site/About.jsx', 'Pages/Site/Services.jsx', 'Pages/Site/Videos.jsx', 'Pages/Site/VideoPlayer.jsx'] as $file) {
                 $this->assertFileExists("{$theme}/{$file}");
             }
         }

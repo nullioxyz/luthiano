@@ -49,6 +49,7 @@ class CatalogSeederTest extends TestCase
         $this->assertSame($demo->products()->sum(fn ($product) => count($product->media)), Media::where('model_type', (new Product)->getMorphClass())->count());
         $this->assertSame('5567981380428', SiteSetting::sole()->whatsapp);
         $this->assertCount(1, $site->sections()['luthier']->sole()->media);
+        $this->assertSame(['Regulagem', 'Revisão completa', 'Colagem de cavalete', 'Limpeza com hidratação'], $site->sections()['service']->pluck('title')->all());
         $this->assertFileExists(public_path('images/catalogo/1100/yamaha-trbx505.jpg'));
     }
 
@@ -66,7 +67,7 @@ class CatalogSeederTest extends TestCase
         $this->assertSame(33, Product::count());
         $this->assertSame(5, Category::count());
         $this->assertSame($photos, Media::count());
-        $this->assertSame(1, Institucional::count());
+        $this->assertSame(6, Institucional::count());
         $this->assertSame('1.00', Product::where('slug', 'yamaha-trbx505')->sole()->price);
         $this->assertSame('5567999999999', SiteSetting::sole()->whatsapp);
     }

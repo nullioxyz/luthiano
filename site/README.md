@@ -43,12 +43,12 @@ No `.env`, use `SITE_THEME=novo-cliente`. Depois de trocar o tema, rode `npm run
 
 Para um cliente parecido, os três primeiros bastam. Para um visual novo, reescreva o resto da pasta: nada fora dela precisa mudar.
 
-O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `theme.css` e as páginas `Home`, `Catalog`, `Product` e `ProductNotFound` em `Pages/Site`. O teste `ThemeTest` confere os arquivos.
+O tema precisa manter `theme.js` (com `brand.adminLogo`, usado no painel), `theme.css` e as páginas `Home`, `Catalog`, `Product`, `ProductNotFound`, `About`, `Services`, `Videos` e `VideoPlayer` em `Pages/Site`. O teste `ThemeTest` confere os arquivos.
 
 ### 3. Ajuste a configuração
 
 - `.env`: `APP_NAME`, `APP_URL`, `SITE_CATALOG_PATH` (o `/acervo` do endereço), `DB_DATABASE`, `MEDIA_PREFIX` (pasta do cliente no Spaces), contas de acesso e, se houver, Google Analytics e Facebook **do novo cliente**.
-- `config/site.php`: como o painel chama o que é vendido (`item`, hoje "peça"), título do catálogo e tipos de conteúdo do menu "Conteúdo do site".
+- `config/site.php`: como o painel chama o que é vendido (`item`, hoje "peça"), título do catálogo, páginas extras (`pages`: endereço, nome no menu e descrição), tamanho máximo dos vídeos e tipos de conteúdo do menu "Conteúdo do site".
 - `docker-compose.yml`: o serviço se chama `luthiano`. Se trocar, troque também `APP_SERVICE`.
 
 ### 4. Troque os dados iniciais
@@ -64,16 +64,19 @@ Rodar de novo só inclui o que falta. O que foi alterado ou excluído pelo paine
 
 ### 5. Preencha pelo painel
 
-WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descrição para buscadores ficam em Configurações. Peças, categorias e textos de apresentação têm menus próprios.
+WhatsApp, endereço, horário, parcelas, garantia, título da abertura e descrição para buscadores ficam em Configurações. Peças, categorias e textos de apresentação têm menus próprios. Os vídeos também: uma página sem conteúdo não aparece no menu do site.
 
 ### O que as páginas do tema recebem
 
 | Página | Dados |
 | --- | --- |
-| Todas | `site` (configurações) e `categories` |
+| Todas | `site` (configurações), `navigation` (categorias) e `pages` (links das páginas com conteúdo) |
 | `Home` | peças da abertura, recentes, acervo e `sections` (conteúdos agrupados pela chave de `config/site.php`) |
 | `Catalog` | peças da categoria aberta |
 | `Product` | `product` com fotos, ficha técnica e condições, e sugestões |
+| `About` | `sections` com `about` e `luthier` |
+| `Services` | `services` |
+| `Videos` e `VideoPlayer` | `videos`, do mais novo para o mais antigo, com `file` e `cover` |
 
 Use `Components/Site/WhatsappLink` nos botões de contato, para o clique ser contado, e `Components/Site/CookieConsent` no layout. A medição de acessos funciona sozinha.
 
@@ -90,5 +93,6 @@ Os testes usam só o banco `testing`.
 
 - No primeiro deploy, `php artisan migrate --seed --force` cria as contas e os dados iniciais. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Com `queue:work` ligado, os tamanhos das fotos são gerados em seguida.
 - `php artisan queue:work` sempre ligado: processa as fotos e os envios ao Facebook.
+- Vídeos: `upload_max_filesize` e `post_max_size` do PHP e o limite do servidor web (`client_max_body_size` no nginx) precisam passar de `video_max_mb` (80 MB) em `config/site.php`.
 - `php artisan schedule:run` a cada minuto: apaga acessos antigos (`ANALYTICS_RETENTION_DAYS`) e registros vencidos.
 - `docker-compose-prod.yml`, `scripts/` e `docs/migracao-digitalocean.md` vieram do projeto anterior e ainda precisam ser revistos antes do primeiro deploy.

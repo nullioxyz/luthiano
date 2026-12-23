@@ -1,3 +1,4 @@
+import { Link, usePage } from '@inertiajs/react';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
 import { formatPhone } from '@/helpers/catalog';
 import { openCookiePreferences, trackingEnabled } from '@/tracking/consent';
@@ -6,6 +7,8 @@ import { brand, footer } from '@theme/theme';
 const lines = (text) => text.map((line) => <span key={line}>{line}<br /></span>);
 
 export default function Footer({ site, message, tracking }) {
+  const { pages = [] } = usePage().props;
+
   return (
     <footer className="rodape">
       <div className="faixa rodape__in">
@@ -28,6 +31,9 @@ export default function Footer({ site, message, tracking }) {
           )}
           {site.instagram && (
             <p><a href={`https://www.instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer">Instagram @{site.instagram}</a></p>
+          )}
+          {pages.length > 0 && (
+            <p className="rodape__paginas">{pages.map(({ key, title, url }) => <Link key={key} href={url}>{title}</Link>)}</p>
           )}
           {trackingEnabled() && (
             <button type="button" onClick={openCookiePreferences}>Configurar cookies</button>

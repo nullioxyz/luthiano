@@ -30,10 +30,17 @@ class DemoCatalogService extends CatalogService
 
     public function sections(): Collection
     {
-        $luthier = new Institucional(Arr::except($this->data['luthier'], 'photo'));
-        $luthier->setRelation('media', collect([$this->photo($this->data['luthier']['photo'])]));
+        return collect($this->data['institucional'])
+            ->map(fn (array $item, int $index) => (new Institucional)
+                ->forceFill([...Arr::except($item, 'photo'), 'id' => $index + 1])
+                ->setRelation('media', collect(isset($item['photo']) ? [$this->photo($item['photo'])] : [])))
+            ->groupBy('section');
+    }
 
-        return collect(['luthier' => [$luthier]]);
+    /** O arquivo de dados não tem vídeos. */
+    public function videos(): Collection
+    {
+        return collect();
     }
 
     protected function loadCategories(): Collection

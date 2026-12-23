@@ -6,12 +6,23 @@ use App\Models\Category;
 use App\Models\Institucional;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Models\Video;
 use Illuminate\Support\Collection;
 
 /** Tudo o que as páginas públicas leem do acervo passa por aqui. */
 class CatalogService
 {
     private ?Collection $categories = null;
+
+    private ?Collection $sections = null;
+
+    private ?Collection $videos = null;
+
+    /** O que o cabeçalho e o rodapé de toda página pública usam. */
+    public function layout(): array
+    {
+        return ['site' => $this->settings(), 'navigation' => $this->navigation(), 'pages' => $this->pages()];
+    }
 
     public function settings(): SiteSetting
     {
@@ -21,7 +32,31 @@ class CatalogService
     /** Conteúdos do site agrupados pela chave de config('site.sections'). */
     public function sections(): Collection
     {
-        return Institucional::active()->with('media')->get()->groupBy('section');
+        return $this->sections ??= Institucional::active()->with('media')->get()->toBase()->groupBy('section');
+    }
+
+    /** Vídeos no ar, do mais novo para o mais antigo. Sem o arquivo, não há o que mostrar. */
+    public function videos(): Collection
+    {
+        return $this->videos ??= Video::where('active', true)->with('media')->latest('id')->get()->toBase()
+            ->map->summary()
+            ->filter(fn (array $video) => $video['file'])
+            ->values();
+    }
+
+    /** Links das páginas que têm conteúdo, na ordem de config('site.pages'). */
+    public function pages(): Collection
+    {
+        $filled = [
+            'about' => $this->sections()->hasAny(['about', 'luthier']),
+            'services' => $this->sections()->has('service'),
+            'videos' => $this->videos()->isNotEmpty(),
+        ];
+
+        return collect(config('site.pages'))
+            ->filter(fn (array $page, string $key) => $filled[$key] ?? false)
+            ->map(fn (array $page, string $key) => ['key' => $key, 'title' => $page['title'], 'url' => route("site.{$key}", absolute: false)])
+            ->values();
     }
 
     /** Categorias ativas com as peças que estão no ar, na ordem do admin. */

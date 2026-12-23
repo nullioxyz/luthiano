@@ -10,6 +10,7 @@ import {
   HomeIcon,
   PaperAirplaneIcon,
   QueueListIcon,
+  VideoCameraIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import ApplicationLogo from '@/Components/ApplicationLogo';
@@ -25,6 +26,7 @@ const navigation = [
   { name: 'Fila de envios', routeName: 'queue-monitor.index', match: 'queue-monitor.*', icon: QueueListIcon, superAdmin: true },
   { name: 'Eventos do Facebook', routeName: 'meta-deliveries.index', match: 'meta-deliveries.*', icon: PaperAirplaneIcon, superAdmin: true },
   { name: 'Conteúdo do site', routeName: 'institucional.index', match: 'institucional.*', icon: BuildingOffice2Icon },
+  { name: 'Vídeos', routeName: 'video.index', match: 'video.*', icon: VideoCameraIcon },
   { name: 'Categorias', routeName: 'category.index', match: 'category.*', icon: FolderIcon },
   { name: null, routeName: 'product.index', match: 'product.*', icon: BriefcaseIcon },
   { name: 'Configurações', routeName: 'site.setting.edit', match: 'site.setting.*', icon: Cog6ToothIcon },
@@ -87,6 +89,7 @@ export default function Authenticated({ user, header, children }) {
     const [prefix, action] = currentRouteName.split('.');
     const sectionMap = {
       dashboard: 'Início',
+      video: 'Vídeos',
       analytics: 'Visitas',
       'queue-monitor': 'Fila de envios',
       'meta-deliveries': 'Eventos do Facebook',

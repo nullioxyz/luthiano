@@ -7,7 +7,7 @@ import { sendGoogleEvent } from './google.js';
 import { forgetVisitor, sendConsentChoice, sendInternalEvent } from './internal.js';
 import { clearMetaCookies, sendMetaEvent } from './meta.js';
 
-const PAGE_KEYS = { 'Site/Home': 'home', 'Site/Catalog': 'catalog', 'Site/Product': 'product_detail', 'Site/ProductNotFound': 'not_found' };
+const PAGE_KEYS = { 'Site/Home': 'home', 'Site/Catalog': 'catalog', 'Site/Product': 'product_detail', 'Site/ProductNotFound': 'not_found', 'Site/About': 'about', 'Site/Services': 'services', 'Site/Videos': 'videos', 'Site/VideoPlayer': 'video' };
 
 let current = null;
 

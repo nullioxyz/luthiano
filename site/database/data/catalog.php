@@ -22,11 +22,42 @@ return [
         'warranty_months' => 3,
     ],
 
-    'luthier' => [
-        'title' => 'Quem escolhe as peças.',
-        'description' => 'Antes de entrar no acervo, cada instrumento passa pela bancada: altura das cordas, tensor e oitavas conferidos e regulados.',
-        'description_secondary' => 'Depois da compra, quem atende você é o próprio luthier.',
-        'photo' => 'curadoria',
+    // Textos das páginas Sobre e Serviços. `photo` é opcional e fica em public/images/catalogo/1100.
+    'institucional' => [
+        [
+            'section' => 'about',
+            'title' => 'Uma oficina de luthieria.',
+            'description' => 'Não somos só uma loja: somos uma oficina de luthieria em Campo Grande. Por isso cada instrumento sai daqui do jeito que a gente gostaria de receber.',
+            'description_secondary' => 'Você agenda pelo WhatsApp, vem até a oficina, pluga e compara. Só leva se for o seu instrumento.',
+            'photo' => 'oficina',
+        ],
+        [
+            'section' => 'luthier',
+            'title' => 'Quem escolhe as peças.',
+            'description' => 'Antes de entrar no acervo, cada instrumento passa pela bancada: altura das cordas, tensor e oitavas conferidos e regulados.',
+            'description_secondary' => 'Depois da compra, quem atende você é o próprio luthier.',
+            'photo' => 'curadoria',
+        ],
+        [
+            'section' => 'service',
+            'title' => 'Regulagem',
+            'description' => 'Altura das cordas, tensor e oitavas ajustados na bancada.',
+        ],
+        [
+            'section' => 'service',
+            'title' => 'Revisão completa',
+            'description' => 'O instrumento inteiro conferido na bancada, com a opção de já sair de cordas novas.',
+        ],
+        [
+            'section' => 'service',
+            'title' => 'Colagem de cavalete',
+            'description' => 'Para o violão com o cavalete descolando do tampo.',
+        ],
+        [
+            'section' => 'service',
+            'title' => 'Limpeza com hidratação',
+            'description' => 'Limpeza do instrumento e hidratação da madeira.',
+        ],
     ],
 
     'categories' => [

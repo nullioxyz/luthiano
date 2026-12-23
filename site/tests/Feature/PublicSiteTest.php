@@ -133,7 +133,7 @@ class PublicSiteTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->has('product.media', 2)->has('related', 4));
 
         $this->get('/acervo/nao-existe')->assertNotFound();
-        $this->assertSame(36, substr_count($this->get('/sitemap.xml')->getContent(), '<url>'));
+        $this->assertSame(38, substr_count($this->get('/sitemap.xml')->getContent(), '<url>'));
         $this->assertDatabaseCount('product', 0);
     }
 

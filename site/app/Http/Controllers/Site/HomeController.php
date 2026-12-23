@@ -14,8 +14,7 @@ class HomeController extends Controller
         $featured = $catalog->featured();
 
         return Inertia::render('Site/Home', [
-            'site' => $catalog->settings(),
-            'navigation' => $catalog->navigation(),
+            ...$catalog->layout(),
             'featured' => $featured,
             'recent' => $catalog->recent(),
             'categories' => $catalog->categories(),

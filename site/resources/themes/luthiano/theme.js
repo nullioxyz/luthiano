@@ -65,7 +65,24 @@ export const invite = {
 
 export const sections = {
   services: 'Serviços da oficina.',
+  servicesText: 'O mesmo cuidado que as peças do acervo recebem na bancada, para o seu instrumento. Conte o que ele precisa e combine pelo WhatsApp.',
+  askService: 'Consultar',
   talk: 'Falar com o luthier',
+  more: 'Conhecer a oficina',
+};
+
+export const videos = {
+  title: 'Na bancada.',
+  text: 'Vídeos da oficina e dos instrumentos. Toque em um e role para ver os próximos.',
+  empty: 'Os primeiros vídeos da oficina chegam em breve.',
+  button: 'Falar sobre este vídeo',
+  back: 'Voltar para todos os vídeos',
+  play: 'Tocar o vídeo',
+  pause: 'Pausar o vídeo',
+  soundOn: 'Ligar o som',
+  soundOff: 'Desligar o som',
+  previous: 'Vídeo anterior',
+  next: 'Próximo vídeo',
 };
 
 export const footer = {
@@ -77,6 +94,9 @@ export const footer = {
 export const messages = {
   general: `Olá, ${brand.name}! Vim pelo site e quero saber mais sobre os instrumentos do acervo.`,
   visit: `Olá, ${brand.name}! Quero agendar um horário para testar os instrumentos na oficina.`,
+  services: `Olá, ${brand.name}! Vim pelo site e quero saber mais sobre os serviços da oficina.`,
+  service: ({ title }) => `Olá, ${brand.name}! Vim pelo site e quero saber mais sobre o serviço: ${title}.`,
+  video: ({ title }) => `Olá, ${brand.name}! Vi o vídeo "${title}" no site e quero saber mais.`,
   gone: `Olá, ${brand.name}! Abri um link de uma peça que não está mais no site. O que chegou de parecido?`,
   about: (item) => `Olá, ${brand.name}! Vim pelo site e quero saber mais sobre ${productName(item)}.`,
   buy: (item) => `Olá, ${brand.name}! Quero comprar ${productName(item)}${hasPrice(item.price) ? ` (${formatPrice(item.price)})` : ''}. Ainda está disponível?`,

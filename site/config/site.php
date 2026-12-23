@@ -20,7 +20,30 @@ return [
         'not_found' => 'Peça não encontrada',
     ],
 
-    // Tipos de conteúdo do menu "Conteúdo do site". A home do tema recebe todos, agrupados pela chave.
+    // Páginas além do catálogo: endereço, nome no menu e descrição para buscadores.
+    // Só aparecem no menu e no sitemap quando têm conteúdo no painel.
+    'pages' => [
+        'services' => [
+            'path' => 'servicos',
+            'title' => 'Serviços',
+            'description' => 'Serviços da oficina para o seu instrumento. Consulte pelo WhatsApp.',
+        ],
+        'videos' => [
+            'path' => 'na-bancada',
+            'title' => 'Na bancada',
+            'description' => 'Vídeos da oficina e dos instrumentos.',
+        ],
+        'about' => [
+            'path' => 'sobre',
+            'title' => 'Sobre',
+            'description' => 'Conheça a oficina, quem atende você e como visitar.',
+        ],
+    ],
+
+    // Tamanho máximo de cada vídeo. O PHP e o servidor web precisam aceitar um pouco mais que isso.
+    'video_max_mb' => 80,
+
+    // Tipos de conteúdo do menu "Conteúdo do site". O tema recebe todos, agrupados pela chave.
     'sections' => [
         'about' => 'Sobre',
         'service' => 'Serviço',
