@@ -18,3 +18,8 @@ body:where(.admin) p, :where(.admin) :is(label, textarea, span, blockquote, ul, 
     font-size: 1rem;
     line-height: 1.7;
 }
+
+/* O reset do Tailwind deixa transparente o fundo dos botões do SweetAlert, que são brancos no texto. */
+:where(.swal2-container) button.swal2-confirm { background-color: var(--swal2-confirm-button-background-color); }
+:where(.swal2-container) button.swal2-deny { background-color: var(--swal2-deny-button-background-color); }
+:where(.swal2-container) button.swal2-cancel { background-color: var(--swal2-cancel-button-background-color); }
