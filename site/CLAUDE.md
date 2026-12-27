@@ -118,9 +118,9 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
 
 ## Infra
 
-- Droplet da DigitalOcean com Apache, PHP-FPM 8.3 e MySQL, sem container. O Docker (Sail) é só para desenvolvimento.
-- Precisa de `queue:work` ligado e de `schedule:run` a cada minuto (acessos são apagados após `ANALYTICS_RETENTION_DAYS`, 180 por padrão).
-- Deploy por GitHub Actions, só pelo botão e só da `main` (`../.github/workflows/deploy.yml`): testa, empacota e envia por SSH; `scripts/deploy-laravel-remote.sh` troca o link `current` e volta à versão anterior se o site não responder. Configuração do servidor em `scripts/server`, passo a passo em `docs/deploy.md`.
+- Droplet da DigitalOcean. O Caddy, instalado no servidor, cuida do HTTPS e repassa para o container `web` (Nginx e PHP-FPM 8.3), que só escuta em `127.0.0.1`. `queue`, `scheduler` e `mysql` (8.4) são os outros containers. Tudo de produção está em `docker/production`; o `docker-compose.yml` da raiz é só o ambiente local (Sail).
+- A fila e a agenda rodam nos containers `queue` e `scheduler` (acessos são apagados após `ANALYTICS_RETENTION_DAYS`, 180 por padrão).
+- Deploy por GitHub Actions, só pelo botão e só da `main` (`../.github/workflows/deploy.yml`): testa, monta a imagem e envia por SSH; `scripts/deploy-laravel-remote.sh` roda as migrations, testa a imagem nova ao lado da atual, troca os containers e volta à imagem anterior se o site não responder. Passo a passo em `docs/deploy.md`.
 - [planejado] Backup automático do banco e das fotos.
 - Migration precisa funcionar com a versão anterior do código, porque roda antes da troca e não é desfeita.
 - Mídias no DigitalOcean Spaces, no disco `spaces`, em bucket compartilhado com outros projetos: grave e apague **somente** dentro da pasta deste projeto (`MEDIA_PREFIX` na media-library).

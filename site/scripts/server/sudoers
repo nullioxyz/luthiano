@@ -1,4 +1,0 @@
-# /etc/sudoers.d/luthiano-deploy (confira com: sudo visudo -cf /etc/sudoers.d/luthiano-deploy)
-# Só o que o deploy usa: agir como www-data, recarregar o PHP e reiniciar o worker.
-deploy ALL=(www-data) NOPASSWD: ALL
-deploy ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.3-fpm, /usr/bin/supervisorctl restart luthiano-worker\:\*

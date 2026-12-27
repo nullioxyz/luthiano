@@ -1,131 +1,149 @@
 #!/usr/bin/env bash
 #
-# Roda no servidor, chamado por .github/workflows/deploy.yml. Prepara a versão nova em
-# releases/, e só então troca o link `current`. Se o site não responder, volta à anterior.
+# Roda no servidor, chamado por .github/workflows/deploy.yml. Carrega a imagem nova, roda as
+# migrations, testa a versão nova ao lado da atual e só então troca os containers. Se o site não
+# responder depois da troca, volta à imagem anterior.
 # O que o servidor precisa ter antes está em docs/deploy.md.
 
 set -euo pipefail
-umask 002
 
 TARGET_DIR="${DEPLOY_TARGET_DIR:-}"
 RELEASE_ID="${RELEASE_ID:-}"
-PHP_VERSION="${PHP_VERSION:-8.3}"
 SEED="${SEED:-false}"
-KEEP_RELEASES=5
+KEEP_IMAGES=3
 
 fail() {
   echo "ERRO: $*" >&2
   exit 1
 }
 
-# O script apaga pastas: só aceita nomes simples, dentro de /var/www/html.
-[[ "$TARGET_DIR" =~ ^/var/www/html/[a-z0-9-]+$ ]] || fail "Pasta de deploy inválida: '$TARGET_DIR'."
+# O script apaga pastas e imagens: só aceita nomes simples, dentro de /opt.
+[[ "$TARGET_DIR" =~ ^/opt/[a-z0-9][a-z0-9-]*$ ]] || fail "Pasta de deploy inválida: '$TARGET_DIR'."
 [[ "$RELEASE_ID" =~ ^[0-9]+-[0-9]+-[a-f0-9]{40}$ ]] || fail "Identificador de versão inválido: '$RELEASE_ID'."
-[[ "$PHP_VERSION" =~ ^[0-9]+\.[0-9]+$ ]] || fail "Versão do PHP inválida: '$PHP_VERSION'."
 
 SITE="$(basename "$TARGET_DIR")"
-PHP_BIN="/usr/bin/php$PHP_VERSION"
 INCOMING_DIR="$TARGET_DIR/.incoming/$RELEASE_ID"
-RELEASES_DIR="$TARGET_DIR/releases"
-RELEASE_DIR="$RELEASES_DIR/$RELEASE_ID"
-CURRENT_LINK="$TARGET_DIR/current"
-SHARED_ENV="$TARGET_DIR/shared/.env"
-SHARED_STORAGE="$TARGET_DIR/shared/storage"
+NEW_TAG="${RELEASE_ID##*-}"
+CANDIDATE="$SITE-candidate"
 
-[ -x "$PHP_BIN" ] || fail "PHP não encontrado em $PHP_BIN."
-[ -f "$INCOMING_DIR/release.tar.gz" ] || fail "Pacote não encontrado em $INCOMING_DIR."
-[ -f "$SHARED_ENV" ] || fail "Falta o arquivo $SHARED_ENV."
-[ -d "$SHARED_STORAGE" ] || fail "Falta a pasta $SHARED_STORAGE."
-
-env_value() {
-  sed -n "s/^$1=//p" "$SHARED_ENV" | tail -n 1 | tr -d "\"'\r"
+image_id() {
+  docker image inspect -f '{{.Id}}' "$SITE:$1" 2> /dev/null || true
 }
 
-[ "$(env_value APP_ENV)" = production ] || fail "APP_ENV precisa ser production em $SHARED_ENV."
-[ "$(env_value APP_DEBUG)" = false ] || fail "APP_DEBUG precisa ser false em $SHARED_ENV."
-[ -n "$(env_value APP_KEY)" ] || fail "Falta APP_KEY em $SHARED_ENV."
-APP_URL="$(env_value APP_URL)"
-[[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+$ ]] || fail "APP_URL precisa ser o endereço do site, sem barra no fim."
-
-# O bucket é dividido com outros sites: sem a pasta própria, os arquivos se misturariam.
-case "$(env_value MEDIA_DISK)" in
-  '' | spaces | s3) [ -n "$(env_value MEDIA_PREFIX)" ] || fail "Falta MEDIA_PREFIX, a pasta deste site no Spaces, em $SHARED_ENV." ;;
-esac
-
-# Como www-data, para o site, a fila e o deploy gravarem com o mesmo dono.
-artisan() {
-  (cd "$1" && sudo -n -u www-data "$PHP_BIN" artisan "${@:2}")
-}
-
-activate() {
-  ln -sfn "$1" "$TARGET_DIR/.current-new" &&
-    mv -Tf "$TARGET_DIR/.current-new" "$CURRENT_LINK" &&
-    sudo -n systemctl reload "php$PHP_VERSION-fpm"
-}
-
-restart_worker() {
-  sudo -n supervisorctl restart "$SITE-worker:*" || echo "AVISO: o worker $SITE-worker não foi reiniciado."
-}
-
-# Pelo próprio servidor, sem depender do DNS.
-site_responds() {
-  local host="${APP_URL#*://}"
-
-  curl -fsS -o /dev/null --max-time 15 --retry 4 --retry-delay 2 --retry-all-errors \
-    --resolve "$host:80:127.0.0.1" --resolve "$host:443:127.0.0.1" "$APP_URL/"
-}
-
-PREVIOUS="$(readlink -f "$CURRENT_LINK" 2>/dev/null || true)"
-[ -d "$PREVIOUS" ] || PREVIOUS=""
-
-# Ao terminar, descarta a versão nova se não foi ela que ficou no ar.
 cleanup() {
   rm -rf "$INCOMING_DIR"
-  [ "$(readlink -f "$CURRENT_LINK" 2>/dev/null)" = "$RELEASE_DIR" ] || rm -rf "$RELEASE_DIR"
+  docker rm -f "$CANDIDATE" > /dev/null 2>&1 || true
+  # Uma versão que falhou não fica guardada, para não tomar o lugar de uma boa.
+  [ "$(image_id "$NEW_TAG")" = "$(image_id current)" ] || docker image rm "$SITE:$NEW_TAG" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-echo "Preparando a versão $RELEASE_ID"
-mkdir -p "$RELEASE_DIR"
-tar -xzf "$INCOMING_DIR/release.tar.gz" -C "$RELEASE_DIR"
+cd "$TARGET_DIR"
+[ -f .env ] || fail "Falta o arquivo $TARGET_DIR/.env."
+[ -f "$INCOMING_DIR/image.tar.gz" ] || fail "Imagem não encontrada em $INCOMING_DIR."
+[ -f "$INCOMING_DIR/compose.yml" ] || fail "compose.yml não encontrado em $INCOMING_DIR."
 
-for file in artisan public/build/manifest.json vendor/autoload.php; do
-  [ -f "$RELEASE_DIR/$file" ] || fail "Falta $file no pacote."
-done
+env_value() {
+  sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\"'\r"
+}
 
-ln -sfn "$SHARED_STORAGE" "$RELEASE_DIR/storage"
-ln -sfn "$SHARED_ENV" "$RELEASE_DIR/.env"
-ln -sfn "$SHARED_STORAGE/app/public" "$RELEASE_DIR/public/storage"
-mkdir -p "$RELEASE_DIR/bootstrap/cache"
-chgrp -R www-data "$RELEASE_DIR"
-chmod -R g+rX "$RELEASE_DIR"
-chmod g+w "$RELEASE_DIR/bootstrap/cache"
+[ "$(env_value APP_ENV)" = production ] || fail "APP_ENV precisa ser production no .env do servidor."
+[ "$(env_value APP_DEBUG)" = false ] || fail "APP_DEBUG precisa ser false no .env do servidor."
+[ -n "$(env_value APP_KEY)" ] || fail "Falta APP_KEY no .env do servidor."
+APP_URL="$(env_value APP_URL)"
+[[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+$ ]] || fail "APP_URL precisa ser o endereço do site, sem barra no fim."
+APP_HOST="${APP_URL#*://}"
+APP_PORT="$(env_value APP_PORT)"
+APP_PORT="${APP_PORT:-8080}"
 
-sudo -n -u www-data mkdir -p "$SHARED_STORAGE"/app/public "$SHARED_STORAGE"/framework/{cache/data,sessions,views} "$SHARED_STORAGE"/logs
+# O MySQL só lê a senha ao criar o banco, e o Compose trata alguns símbolos de outro jeito.
+[[ "$(env_value DB_PASSWORD)" =~ ^[A-Za-z0-9]{16,}$ ]] || fail "DB_PASSWORD precisa ter 16 ou mais letras e números, sem símbolos."
 
-artisan "$RELEASE_DIR" config:cache
-artisan "$RELEASE_DIR" route:cache
-artisan "$RELEASE_DIR" event:cache
-artisan "$RELEASE_DIR" view:cache
-artisan "$RELEASE_DIR" migrate --force
-[ "$SEED" != true ] || artisan "$RELEASE_DIR" db:seed --force
+# O bucket é dividido com outros sites: sem a pasta própria, os arquivos se misturariam.
+case "$(env_value MEDIA_DISK)" in
+  '' | spaces | s3) [ -n "$(env_value MEDIA_PREFIX)" ] || fail "Falta MEDIA_PREFIX, a pasta deste site no Spaces, no .env do servidor." ;;
+esac
 
-if ! activate "$RELEASE_DIR" || ! site_responds; then
-  if [ -n "$PREVIOUS" ]; then
-    activate "$PREVIOUS" || echo "AVISO: recarregue o php$PHP_VERSION-fpm no servidor."
-    restart_worker
-    fail "O site não respondeu em $APP_URL. A versão anterior voltou ao ar; as mudanças no banco ficaram."
-  fi
+# Sem ler a entrada padrão, para não engolir o resto do script.
+compose() {
+  docker compose "$@" < /dev/null
+}
 
-  echo "AVISO: $APP_URL ainda não responde. No primeiro deploy é o esperado: siga com o Apache e o HTTPS em docs/deploy.md."
+# Liga a versão nova ao lado da atual, sem receber visitas, e confere se ela abre a página inicial.
+candidate_responds() {
+  docker rm -f "$CANDIDATE" > /dev/null 2>&1 || true
+  IMAGE_TAG="$NEW_TAG" compose run -d -T --name "$CANDIDATE" web > /dev/null || return 1
+
+  for _ in $(seq 20); do
+    sleep 1
+    if docker exec "$CANDIDATE" curl -fs -o /dev/null --max-time 15 -H "Host: $APP_HOST" -H 'X-Forwarded-Proto: https' http://127.0.0.1/; then
+      docker rm -f "$CANDIDATE" > /dev/null
+      return 0
+    fi
+  done
+
+  docker logs --tail 20 "$CANDIDATE" >&2
+  return 1
+}
+
+# --wait espera o site responder dentro do container; o curl confere pela porta que o Caddy usa.
+start_and_check() {
+  compose up -d --remove-orphans && compose up -d --wait --wait-timeout 60 web &&
+    curl -fsS -o /dev/null --max-time 15 --retry 4 --retry-delay 2 --retry-all-errors \
+      -H "Host: $APP_HOST" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$APP_PORT/"
+}
+
+# Devolve o compose.yml e a imagem que estavam no ar.
+restore_previous() {
+  mv -f .compose.previous.yml compose.yml
+  docker tag "$PREVIOUS" "$SITE:current"
+}
+
+PREVIOUS="$(image_id current)"
+[ -f compose.yml ] || PREVIOUS=""
+
+echo "Carregando a versão $RELEASE_ID"
+docker load -q -i "$INCOMING_DIR/image.tar.gz"
+docker image inspect "$SITE:$NEW_TAG" > /dev/null || fail "A imagem $SITE:$NEW_TAG não veio no pacote."
+
+[ -z "$PREVIOUS" ] || cp compose.yml .compose.previous.yml
+cp "$INCOMING_DIR/compose.yml" compose.yml
+
+# Com a imagem nova, enquanto a atual continua no ar.
+artisan() {
+  IMAGE_TAG="$NEW_TAG" compose run --rm -T queue php artisan "$@"
+}
+
+if ! artisan migrate --force || { [ "$SEED" = true ] && ! artisan db:seed --force; }; then
+  [ -z "$PREVIOUS" ] || restore_previous
+  fail "As migrations ou os dados iniciais falharam. O site não foi trocado."
 fi
 
-restart_worker
+if ! candidate_responds; then
+  [ -z "$PREVIOUS" ] || restore_previous
+  fail "A versão nova não abriu a página inicial. O site não foi trocado; as mudanças no banco ficaram."
+fi
 
-# Guarda as últimas versões e nunca apaga a que está no ar.
-find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP_RELEASES + 1)) | cut -d' ' -f2- |
+docker tag "$SITE:$NEW_TAG" "$SITE:current"
+
+if ! start_and_check; then
+  if [ -n "$PREVIOUS" ]; then
+    restore_previous
+    start_and_check || echo "AVISO: a versão anterior também não respondeu."
+    fail "O site novo não respondeu. A versão anterior voltou; as mudanças no banco ficaram."
+  fi
+
+  fail "O site não respondeu. Veja o motivo no servidor: cd $TARGET_DIR && docker compose logs web"
+fi
+
+# Pelo Caddy, sem depender do DNS.
+curl -fsS -o /dev/null --max-time 15 --resolve "$APP_HOST:80:127.0.0.1" --resolve "$APP_HOST:443:127.0.0.1" "$APP_URL/" ||
+  echo "AVISO: o site está no ar no container, mas $APP_URL ainda não responde. Confira o Caddy e o domínio em docs/deploy.md."
+
+# Guarda as últimas imagens deste site; a que está no ar tem também a etiqueta `current`.
+docker image ls "$SITE" --format '{{.CreatedAt}}|{{.Tag}}' | grep -v '|current$' | sort -r | tail -n +$((KEEP_IMAGES + 1)) | cut -d'|' -f2 |
   while read -r old; do
-    [ "$old" = "$RELEASE_DIR" ] || rm -rf "$old"
+    [ "$old" = "$NEW_TAG" ] || docker image rm "$SITE:$old" > /dev/null || true
   done
 
 echo "Deploy concluído: $RELEASE_ID"

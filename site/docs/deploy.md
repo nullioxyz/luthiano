@@ -2,16 +2,16 @@
 
 O deploy começa por um clique e o resto é automático. No GitHub: **Actions > Deploy > Run workflow**, na branch `main`. Nada é publicado por push.
 
-O GitHub instala as dependências, gera os arquivos do site, roda os testes e envia o pacote pronto por SSH. No servidor, `scripts/deploy-laravel-remote.sh` prepara a versão nova ao lado da atual, roda as migrations e só então troca o link `current`. Se o site não responder depois da troca, a versão anterior volta sozinha (as mudanças no banco ficam). As cinco últimas versões são guardadas.
+O GitHub testa o site, monta a imagem e a envia por SSH. No servidor, `scripts/deploy-laravel-remote.sh` roda as migrations, testa a versão nova ao lado da atual e só então troca os containers. Se o site não responder depois da troca, a versão anterior volta sozinha (as mudanças no banco ficam).
 
 ```
-/var/www/html/luthiano
-├── current -> releases/<versão>
-├── releases/
-└── shared/        .env e storage, que passam de uma versão para outra
+visitante -> Caddy (no servidor, HTTPS) -> 127.0.0.1:8080 -> container web (Nginx e PHP)
+                                                             containers queue, scheduler e mysql
 ```
 
-O servidor não precisa de Composer, Node nem Docker. Os arquivos de configuração estão em `scripts/server`.
+No servidor, a pasta `/opt/luthiano` tem só o `.env` e o `compose.yml`, que o deploy atualiza. O banco e o `storage` ficam em volumes do Docker (`luthiano_mysql` e `luthiano_storage`) e passam de uma versão para outra. **Nunca rode `docker compose down -v`: apaga o banco.**
+
+Os arquivos de produção estão em `docker/production`. O resto da pasta `docker` é do ambiente local.
 
 ## 1. No GitHub
 
@@ -35,102 +35,85 @@ O botão **Run workflow** só aparece depois que o `deploy.yml` estiver na `main
 
 ## 2. No servidor (uma vez)
 
-Ubuntu 22.04 ou 24.04, com um usuário com `sudo`. Se já houver outro site na máquina, nada aqui mexe nele: o PHP 8.3 convive com outras versões, e pasta, banco, worker e site do Apache são próprios.
+Instale o [Docker Engine com o plugin Compose](https://docs.docker.com/engine/install/ubuntu/) e o [Caddy](https://caddyserver.com/docs/install#debian-ubuntu-raspbian), se ainda não estiverem lá. O servidor precisa ser x86 (amd64). Com 1 GB de memória, crie também um swap de 2 GB.
 
-Pacotes:
-
-```bash
-sudo add-apt-repository -y ppa:ondrej/php
-sudo apt update
-sudo apt install -y apache2 mysql-server supervisor certbot python3-certbot-apache curl php8.3-{fpm,cli,mysql,mbstring,xml,curl,zip,bcmath,gd,intl,opcache}
-sudo a2enmod proxy_fcgi setenvif rewrite headers
-```
-
-Usuário `deploy`, no grupo do servidor web (se ele já existir, só o `usermod`):
+Usuário `deploy`:
 
 ```bash
 sudo adduser --disabled-password --gecos "" deploy
-sudo usermod -aG www-data deploy
+sudo usermod -aG docker deploy
 ```
 
-Coloque a chave pública (`luthiano_deploy.pub`) em `/home/deploy/.ssh/authorized_keys`.
+Quem está no grupo `docker` tem, na prática, poder de administrador. Use a chave só para o deploy. Coloque a parte pública (`luthiano_deploy.pub`) em `/home/deploy/.ssh/authorized_keys`.
 
-Banco, em `sudo mysql`:
-
-```sql
-CREATE DATABASE luthiano CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'luthiano'@'localhost' IDENTIFIED BY 'UMA_SENHA_FORTE';
-GRANT ALL PRIVILEGES ON luthiano.* TO 'luthiano'@'localhost';
-```
-
-Pastas e `.env`:
+Pasta e `.env`:
 
 ```bash
-sudo install -d -o deploy -g www-data -m 2750 /var/www/html/luthiano /var/www/html/luthiano/shared
-sudo install -d -o www-data -g www-data -m 2770 /var/www/html/luthiano/shared/storage
-sudo install -o deploy -g www-data -m 640 .env-prod /var/www/html/luthiano/shared/.env
+sudo install -d -o deploy -g deploy -m 750 /opt/luthiano
+sudo install -o deploy -g deploy -m 600 .env-prod /opt/luthiano/.env
 ```
 
 No `.env` do servidor, confira:
 
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` preenchida e `APP_URL=https://luthianoluthieria.com.br`, sem barra no fim
-- `DB_HOST=127.0.0.1` e os dados do banco criado acima
+- `DB_DATABASE`, `DB_USERNAME` (não pode ser `root`) e `DB_PASSWORD`, só com letras e números, 16 ou mais (`openssl rand -hex 24`). O MySQL cria o banco com esses dados na primeira vez; trocar depois no `.env` não troca no banco
 - `QUEUE_CONNECTION=database`
 - `DO_SPACE_*`, `MEDIA_DISK=spaces` e `MEDIA_PREFIX`, a pasta deste site no bucket. Sem `MEDIA_PREFIX`, o deploy para antes de publicar
 - `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD`, com pelo menos 12 caracteres, para criar as contas no primeiro deploy
+- `APP_PORT`, só se a porta 8080 já estiver em uso no servidor
 
-Copie de `scripts/server` para o servidor, cada um para o caminho escrito na primeira linha: `sudoers`, `php.ini`, `apache.conf` e `worker.conf`. Depois:
+`DB_HOST`, `DB_PORT`, `LOG_CHANNEL` e `TRUSTED_PROXIES` são definidos pelo `compose.yml`; o que estiver no `.env` não conta.
+
+Caddy, com o arquivo `docker/production/Caddyfile`:
 
 ```bash
-sudo chmod 440 /etc/sudoers.d/luthiano-deploy
-sudo visudo -cf /etc/sudoers.d/luthiano-deploy
-sudo systemctl restart php8.3-fpm
+sudo mkdir -p /etc/caddy/sites
+sudo install -m 644 Caddyfile /etc/caddy/sites/luthiano.caddy
+echo 'import /etc/caddy/sites/*.caddy' | sudo tee -a /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+sudo ufw allow 80,443/tcp
 ```
 
 ## 3. Primeiro deploy
 
-1. Rode o workflow com **Gravar contas e dados iniciais** marcado. O aviso de que o site ainda não responde é esperado.
-2. Ligue o site e a fila:
+1. Rode o workflow com **Gravar contas e dados iniciais** marcado.
+2. Aponte o domínio (registros A de `@` e `www`) para o IP. O Caddy cria o certificado HTTPS sozinho quando o domínio responder; até lá, o deploy termina com um aviso.
+3. Entre no painel, envie uma foto e confira se ela aparece.
+4. Apague as duas senhas iniciais do `.env` do servidor e aplique a mudança, como abaixo.
+
+## No dia a dia
+
+Como `deploy`, em `/opt/luthiano`:
 
 ```bash
-sudo a2ensite luthiano
-sudo apache2ctl configtest
-sudo systemctl reload apache2
-sudo supervisorctl update
-sudo supervisorctl status
+docker compose ps
+docker compose logs --tail 100 web queue scheduler
+docker compose exec -u www-data web php artisan about
+docker compose exec queue supervisorctl -c /etc/supervisor/queue.conf status
 ```
 
-3. Aponte o domínio (registros A de `@` e `www`) para o IP e, quando ele responder, ligue o HTTPS:
+O Supervisor roda dentro dos containers; não é preciso instalá-lo no servidor. A fila está em `docker/production/supervisor/queue.conf`: para ter mais processos, aumente `numprocs` e faça um deploy.
+
+Depois de mudar o `.env`, recrie os containers do site:
 
 ```bash
-sudo ufw allow 'Apache Full'
-sudo certbot --apache --redirect -d luthianoluthieria.com.br -d www.luthianoluthieria.com.br
+docker compose up -d --force-recreate web queue scheduler
 ```
-
-4. Agenda do Laravel, em `sudo crontab -u www-data -e`:
-
-```
-* * * * * cd /var/www/html/luthiano/current && /usr/bin/php8.3 artisan schedule:run >> /dev/null 2>&1
-```
-
-5. Entre no painel, envie uma foto e confira se ela aparece. Depois, apague as duas senhas iniciais do `.env` do servidor.
-
-Rode o próximo deploy só depois do HTTPS: a partir do segundo, o site precisa responder em `APP_URL`, ou a versão anterior volta.
 
 ## Voltar a uma versão anterior
 
-Como `deploy`, no servidor:
+As três últimas imagens ficam no servidor, com o código do commit como etiqueta:
 
 ```bash
-ls -t /var/www/html/luthiano/releases
-ln -sfn /var/www/html/luthiano/releases/VERSAO /var/www/html/luthiano/current
-sudo systemctl reload php8.3-fpm
-sudo supervisorctl restart 'luthiano-worker:*'
+docker image ls luthiano
+docker tag luthiano:CODIGO_DO_COMMIT luthiano:current
+docker compose up -d
 ```
 
 ## Outro cliente
 
-Troque `luthiano` em `DEPLOY_TARGET_DIR` (`.github/workflows/deploy.yml`) e nos arquivos de `scripts/server`. O nome do worker é o da pasta, com `-worker` no fim.
+Troque `luthiano` em `DEPLOY_TARGET_DIR` (`.github/workflows/deploy.yml`) e o domínio no `Caddyfile`. Dois sites no mesmo servidor precisam de `APP_PORT` diferentes, no `.env` e no `Caddyfile` de cada um.
 
 ## [planejado]
 

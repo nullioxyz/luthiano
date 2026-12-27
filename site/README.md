@@ -93,7 +93,7 @@ Os testes usam só o banco `testing`.
 ## Em produção
 
 - O deploy é feito pelo botão do GitHub Actions. O passo a passo, do servidor ao HTTPS, está em `docs/deploy.md`.
-- No primeiro deploy, a opção de dados iniciais (`db:seed`) cria as contas, as peças e os textos. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Com `queue:work` ligado, os tamanhos das fotos são gerados em seguida.
-- `php artisan queue:work` sempre ligado: processa as fotos e os envios ao Facebook.
-- Vídeos: `upload_max_filesize` e `post_max_size` do PHP e o limite do servidor web (`client_max_body_size` no nginx) precisam passar de `video_max_mb` (80 MB) em `config/site.php`.
-- `php artisan schedule:run` a cada minuto: apaga acessos antigos (`ANALYTICS_RETENTION_DAYS`) e registros vencidos.
+- No primeiro deploy, a opção de dados iniciais (`db:seed`) cria as contas, as peças e os textos. As senhas `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD` precisam estar no `.env`. Os tamanhos das fotos são gerados em seguida, pela fila.
+- O container `queue` processa as fotos e os envios ao Facebook.
+- Vídeos: `upload_max_filesize` e `post_max_size` (`docker/production/php.ini`) e `client_max_body_size` (`docker/production/nginx.conf`) precisam passar de `video_max_mb` (80 MB) em `config/site.php`.
+- O container `scheduler` roda a agenda: apaga acessos antigos (`ANALYTICS_RETENTION_DAYS`) e registros vencidos.

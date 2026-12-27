@@ -1,0 +1,19 @@
+# Só vale para a imagem de produção: docker/production/Dockerfile
+.env*
+.git*
+**/.DS_Store
+.phpunit*
+*.sql
+*.log
+node_modules
+storage
+tests
+docs
+scripts
+docker
+!docker/production
+bootstrap/cache/config.php
+bootstrap/cache/events.php
+bootstrap/cache/routes-*.php
+public/hot
+public/storage
