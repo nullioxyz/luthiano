@@ -15,7 +15,7 @@ Os arquivos de produção estão em `docker/production`. O resto da pasta `docke
 
 ## 1. No GitHub
 
-Em **Settings > Secrets and variables > Actions**, crie estes secrets no repositório:
+Em **Settings > Environments > production**, crie estes secrets em **Environment secrets**:
 
 | Secret | Valor |
 |---|---|

@@ -32,6 +32,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Os secrets do SSH ficam neste Environment do GitHub.
+    environment: production
 
     services:
       mysql:
@@ -123,7 +125,7 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           for name in SSH_PRIVATE_KEY SSH_KNOWN_HOSTS SSH_HOST SSH_USER; do
-            [ -n "${!name}" ] || { echo "::error::Falta o secret $name no repositório."; exit 1; }
+            [ -n "${!name}" ] || { echo "::error::Falta o secret $name no Environment production."; exit 1; }
           done
 
           install -m 700 -d ~/.ssh
