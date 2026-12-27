@@ -1,0 +1,14 @@
+# Vai para /etc/caddy/sites/luthiano.caddy. O Caddy cria e renova o certificado sozinho.
+www.luthianoluthieria.com.br {
+	redir https://luthianoluthieria.com.br{uri} permanent
+}
+
+luthianoluthieria.com.br {
+	encode zstd gzip
+
+	# A porta é a APP_PORT do .env (8080 se estiver vazia).
+	reverse_proxy 127.0.0.1:8080 {
+		# Durante o deploy, segura o visitante enquanto o container é trocado.
+		lb_try_duration 30s
+	}
+}

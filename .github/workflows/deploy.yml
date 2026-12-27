@@ -1,0 +1,155 @@
+name: Deploy
+
+# Só começa pelo botão: Actions > Deploy > Run workflow, na branch main.
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Gravar contas e dados iniciais (use no primeiro deploy)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Pasta do site no servidor. O último nome é também o da imagem e o dos containers.
+  DEPLOY_TARGET_DIR: /opt/luthiano
+  PHP_VERSION: '8.3'
+  NODE_VERSION: '22'
+
+defaults:
+  run:
+    shell: bash
+    working-directory: site
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: testing
+          MYSQL_USER: sail
+          MYSQL_PASSWORD: password
+          MYSQL_ROOT_PASSWORD: password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, dom, fileinfo, pdo_mysql, gd, exif, intl, zip, bcmath
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('site/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan key:generate
+          npm ci
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Run tests
+        env:
+          DB_HOST: 127.0.0.1
+        run: |
+          php artisan test --compact
+          npm run test:js
+
+      - name: Remove development packages
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Name image
+        run: echo "IMAGE=$(basename "$DEPLOY_TARGET_DIR"):$GITHUB_SHA" >> "$GITHUB_ENV"
+
+      # A imagem segue por SSH; não passa por nenhum registro público.
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: site
+          file: site/docker/production/Dockerfile
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          cache-from: type=gha
+          cache-to: type=gha
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          for name in SSH_PRIVATE_KEY SSH_KNOWN_HOSTS SSH_HOST SSH_USER; do
+            [ -n "${!name}" ] || { echo "::error::Falta o secret $name no repositório."; exit 1; }
+          done
+
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          {
+            echo 'Host production'
+            echo "  HostName $SSH_HOST"
+            echo "  Port ${SSH_PORT:-22}"
+            echo "  User $SSH_USER"
+            echo '  IdentityFile ~/.ssh/deploy_key'
+            echo '  IdentitiesOnly yes'
+            echo '  StrictHostKeyChecking yes'
+          } > ~/.ssh/config
+
+      - name: Upload and activate release
+        env:
+          RELEASE_ID: ${{ github.run_number }}-${{ github.run_attempt }}-${{ github.sha }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          incoming="$DEPLOY_TARGET_DIR/.incoming/$RELEASE_ID"
+          gzip "$RUNNER_TEMP/image.tar"
+          ssh production "mkdir -p '$incoming'"
+          scp "$RUNNER_TEMP/image.tar.gz" docker/production/compose.yml scripts/deploy-laravel-remote.sh "production:$incoming/"
+          ssh production "DEPLOY_TARGET_DIR='$DEPLOY_TARGET_DIR' RELEASE_ID='$RELEASE_ID' SEED='$SEED' bash '$incoming/deploy-laravel-remote.sh'"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

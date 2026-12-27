@@ -1,0 +1,25 @@
+export const fileUrl = (uuid, { size, format, conversion } = {}) => {
+  const params = new URLSearchParams();
+  if (conversion) params.set('conversion', conversion); // ex: lg-webp
+  if (size) params.set('size', size); // sm | md | lg
+  if (format) params.set('format', format); // webp | avif | jpg
+  const qs = params.toString();
+  const base = route('file.index', { uuid });
+  return qs ? `${base}?${qs}` : base;
+};
+
+// Larguras das conversões da media-library (ver a trait HasPhotos).
+const WIDTHS = { sm: 768, md: 1280, lg: 1920 };
+
+/** Atributos responsivos de uma foto. As fotos fixas já trazem `sources` (largura => URL). */
+export const photoAttrs = (photo, sizes) => {
+  const sources = photo.sources
+    ? Object.entries(photo.sources)
+    : Object.entries(WIDTHS).map(([size, width]) => [width, fileUrl(photo.uuid, { size })]);
+
+  return {
+    src: sources[Math.min(1, sources.length - 1)][1],
+    srcSet: sources.map(([width, url]) => `${url} ${width}w`).join(', '),
+    sizes,
+  };
+};
