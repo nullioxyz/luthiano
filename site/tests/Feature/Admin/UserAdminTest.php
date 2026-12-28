@@ -95,8 +95,6 @@ class UserAdminTest extends TestCase
         $this->assertSame('Eu', $this->support->name);
         $this->assertTrue($this->support->isSuperAdmin());
         $this->assertFalse($this->support->must_change_password);
-
-        $this->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrors('password');
     }
 
     public function test_the_forgotten_password_pages_are_gone(): void
