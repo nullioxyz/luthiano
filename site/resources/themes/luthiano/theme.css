@@ -240,17 +240,34 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--creme);
 .trilha svg{flex:none;opacity:.6}
 
 .prod__grid{display:grid;gap:clamp(22px,4vw,46px);grid-template-columns:1fr}
+/* sem isto, uma fileira comprida de fotos alarga a coluna */
+.prod__grid>*{min-width:0}
 @media(min-width:900px){
   .prod__grid{grid-template-columns:1.02fr .98fr;align-items:start}
   .galeria{position:sticky;top:calc(var(--topo) + 18px)}
 }
 .galeria__principal{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--r);
   background:var(--poco);border:1px solid var(--linha)}
+.galeria__trilho,.miniaturas{display:flex;overflow-x:auto;list-style:none;padding:0;
+  scrollbar-width:none;overscroll-behavior-x:contain}
+.galeria__trilho::-webkit-scrollbar,.miniaturas::-webkit-scrollbar{display:none}
+.galeria__trilho{height:100%;margin:0;scroll-snap-type:x mandatory}
+.galeria__trilho>li{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 .galeria__principal img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.galeria--vendido .galeria__principal img,
+[data-arrastando]{scroll-snap-type:none;user-select:none}
+[data-arrastando],[data-arrastando] *{cursor:grabbing}
+.galeria__seta{position:absolute;top:50%;left:12px;margin-top:-22px}
+.galeria__seta--proxima{left:auto;right:12px}
+.galeria__seta:disabled{opacity:0;pointer-events:none}
+/* no toque, basta arrastar */
+@media(pointer:coarse){.galeria__seta{display:none}}
+.galeria__conta{position:absolute;right:12px;bottom:12px;margin:0;padding:4px 10px;border-radius:99px;
+  font-size:12px;font-variant-numeric:tabular-nums;color:var(--sobre-foto);background:rgba(var(--base-rgb),.72);pointer-events:none}
+.galeria--vendido .galeria__trilho>li,
 .galeria--vendido .mini img{filter:grayscale(.92) brightness(.58) contrast(1.02)}
-.miniaturas{display:flex;gap:9px;margin:10px 0 0;padding:0;list-style:none}
-.mini{width:62px;aspect-ratio:1/1;border-radius:9px;overflow:hidden;cursor:pointer;padding:0;
+.miniaturas{position:relative;gap:9px;margin:10px 0 0}
+.miniaturas>li{flex:none}
+.mini{display:block;width:62px;aspect-ratio:1/1;border-radius:9px;overflow:hidden;cursor:pointer;padding:0;
   border:1px solid var(--linha);background:var(--poco);
   transition:border-color .25s ease,opacity .25s ease}
 .mini img{width:100%;height:100%;object-fit:cover}

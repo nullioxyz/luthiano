@@ -25,13 +25,6 @@ export const photoAttrs = (photo, sizes) => {
   };
 };
 
-/** Baixa a foto antes de ela aparecer, no mesmo tamanho que o navegador escolheria com esses `sizes`. */
-export const preloadPhoto = (photo, sizes) => {
-  const { src, srcSet } = photoAttrs(photo, sizes);
-  // O `sizes` vem antes, para a escolha já ser a certa.
-  Object.assign(new Image(), { sizes, srcset: srcSet, src });
-};
-
 /** A miniatura ampliada, que já está no navegador, ocupa o lugar enquanto a foto não chega. */
 export const photoPlaceholder = (photo) => ({
   background: `url("${fileUrl(photo.uuid, { size: 'thumb', format: 'webp' })}") 50% 42% / cover no-repeat`,
