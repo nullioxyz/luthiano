@@ -5,7 +5,7 @@ import { Installments, Price } from '@theme/Components/Price';
 import ProductCard from '@theme/Components/ProductCard';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
 import { catalogUrl, productAlt, productName } from '@/helpers/catalog';
-import { photoAttrs } from '@/helpers/images';
+import { photoAttrs, photoPlaceholder, preloadPhoto } from '@/helpers/images';
 import Layout from '@theme/Layout';
 import { catalog, messages, product as texts } from '@theme/theme';
 
@@ -14,10 +14,20 @@ function Gallery({ product, sold, sizes }) {
   const [current, setCurrent] = useState(0);
   if (!photos.length) return null;
 
+  // Com a primeira foto na tela, as outras já baixam: a troca não espera o clique.
+  const preloadOthers = () => photos.forEach((photo, index) => index !== current && preloadPhoto(photo, sizes));
+
   return (
     <div className={`galeria ${sold ? 'galeria--vendido' : ''}`}>
       <div className="galeria__principal">
-        <img {...photoAttrs(photos[current], sizes)} alt={productAlt(product)} fetchpriority="high" />
+        <img
+          key={photos[current].uuid}
+          {...photoAttrs(photos[current], sizes)}
+          alt={productAlt(product)}
+          fetchpriority="high"
+          style={current > 0 ? photoPlaceholder(photos[current]) : undefined}
+          onLoad={current === 0 ? preloadOthers : undefined}
+        />
         {sold && <span className="tag tag--vendido">Vendido</span>}
       </div>
       {photos.length > 1 && (
