@@ -64,7 +64,8 @@ return [
             'bucket' => env('DO_SPACE_BUCKET'),
             'endpoint' => env('DO_SPACE_ENDPOINT'),
             'url' => env('DO_SPACE_URL'),
-            'visibility' => 'public',
+            // Ninguém abre os arquivos direto no bucket: o site os entrega em /media.
+            'visibility' => 'private',
             'throw' => false,
         ],
 

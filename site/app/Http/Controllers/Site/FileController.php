@@ -53,8 +53,8 @@ class FileController extends Controller
     }
 
     /**
-     * No Spaces, o celular busca o vídeo direto de lá, sem passar pelo servidor do site. No disco
-     * local, sai em trechos, para um vídeo aberto não prender o PHP até o fim.
+     * No Spaces, quem busca e entrega o arquivo é o Nginx (docker/production/nginx.conf), sem prender o
+     * PHP nem mostrar o endereço de origem. No disco local, sai em trechos, pelo mesmo motivo.
      */
     private function video(Media $media, Request $request): Response
     {
@@ -62,7 +62,12 @@ class FileController extends Controller
         $path = $media->getPathRelativeToRoot();
 
         if (config("filesystems.disks.{$media->disk}.driver") !== 'local') {
-            return redirect()->away($disk->temporaryUrl($path, now()->addHours(6)))->setPrivate()->setMaxAge(3600);
+            return response('', 200, [
+                'Content-Type' => 'video/mp4',
+                'X-Accel-Redirect' => '/_origem',
+                'X-Origem' => $disk->temporaryUrl($path, now()->addHours(6)),
+                'X-Arquivo' => $media->uuid,
+            ]);
         }
 
         abort_unless($disk->exists($path), 404);

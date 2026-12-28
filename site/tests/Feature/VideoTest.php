@@ -118,7 +118,7 @@ class VideoTest extends TestCase
             ->assertHeader('Content-Range', "bytes 100-199/{$size}");
     }
 
-    public function test_outside_the_local_disk_the_visitor_is_sent_to_the_file(): void
+    public function test_outside_the_local_disk_nginx_delivers_the_file_without_showing_its_origin(): void
     {
         config(['media-library.disk_name' => 'spaces']);
         Storage::fake('spaces');
@@ -126,7 +126,13 @@ class VideoTest extends TestCase
         $media = $this->video()->getFirstMedia(Video::FILE_COLLECTION);
         config(['filesystems.disks.spaces.driver' => 's3']);
 
-        $this->get(route('file.index', $media->uuid))->assertRedirect('https://spaces.test/'.$media->getPathRelativeToRoot());
+        // Os cabeçalhos X-* são do Nginx, que não os repassa.
+        $this->get(route('file.index', $media->uuid))
+            ->assertOk()
+            ->assertHeader('X-Accel-Redirect', '/_origem')
+            ->assertHeader('X-Origem', 'https://spaces.test/'.$media->getPathRelativeToRoot())
+            ->assertHeaderMissing('Location')
+            ->assertContent('');
     }
 
     public function test_about_and_services_open_only_with_content(): void
