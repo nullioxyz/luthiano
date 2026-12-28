@@ -201,6 +201,22 @@ class CatalogAdminTest extends TestCase
         $this->assertSame('max-age=60, public', $waiting->headers->get('Cache-Control'));
     }
 
+    public function test_pages_never_show_where_the_photos_are_stored(): void
+    {
+        config(['media-library.disk_name' => 'spaces', 'filesystems.disks.spaces.url' => 'https://bucket.test', 'media-library.queue_connection_name' => 'sync']);
+        Storage::fake('spaces', ['url' => 'https://bucket.test']);
+        $product = Product::factory()->create(['active' => true]);
+        $photo = $product->addMedia(UploadedFile::fake()->image('a.jpg', 900, 1200))->toMediaCollection(Product::MEDIA_COLLECTION);
+        $this->assertStringContainsString('bucket.test', $photo->getFullUrl());
+
+        foreach ([route('home.index'), route('site.catalog'), route('site.product', $product->slug)] as $url) {
+            $this->get($url)->assertOk()->assertSee($photo->uuid)
+                ->assertDontSee('bucket.test')->assertDontSee('original_url')->assertDontSee('conversions_disk');
+        }
+        $this->actingAs(User::factory()->create())
+            ->get(route('product.edit', $product))->assertSee($photo->uuid)->assertDontSee('bucket.test');
+    }
+
     public function test_photo_that_disappeared_fails_instead_of_being_ignored(): void
     {
         Storage::fake('public');
