@@ -9,7 +9,7 @@ import { photoAttrs } from '@/helpers/images';
 import Layout from '@theme/Layout';
 import { catalog, messages, product as texts } from '@theme/theme';
 
-function Gallery({ product, sold }) {
+function Gallery({ product, sold, sizes }) {
   const photos = product.media || [];
   const [current, setCurrent] = useState(0);
   if (!photos.length) return null;
@@ -17,7 +17,7 @@ function Gallery({ product, sold }) {
   return (
     <div className={`galeria ${sold ? 'galeria--vendido' : ''}`}>
       <div className="galeria__principal">
-        <img {...photoAttrs(photos[current], '(min-width:900px) 600px, 100vw')} alt={productAlt(product)} fetchpriority="high" />
+        <img {...photoAttrs(photos[current], sizes)} alt={productAlt(product)} fetchpriority="high" />
         {sold && <span className="tag tag--vendido">Vendido</span>}
       </div>
       {photos.length > 1 && (
@@ -51,7 +51,7 @@ function guarantees(site, payment, sold) {
   ].filter(Boolean);
 }
 
-function ProductPage({ site, navigation, product, payment, related }) {
+function ProductPage({ site, navigation, product, payment, photo_sizes: photoSizes, related }) {
   const name = productName(product);
   const sold = Boolean(product.sold_at);
   const { category } = product;
@@ -92,7 +92,7 @@ function ProductPage({ site, navigation, product, payment, related }) {
         </nav>
 
         <div className="prod__grid">
-          <Gallery product={product} sold={sold} />
+          <Gallery product={product} sold={sold} sizes={photoSizes} />
 
           <div className="prod__info">
             <h1>{name}</h1>

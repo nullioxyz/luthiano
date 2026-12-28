@@ -15,6 +15,9 @@ return [
     // Como o painel chama o que está no catálogo (menu, títulos e formulários).
     'item' => ['singular' => 'peça', 'plural' => 'peças'],
 
+    // Largura da foto principal da peça no tema (atributo `sizes`): o navegador a baixa antes do JavaScript.
+    'product_photo_sizes' => '(min-width:900px) 600px, 100vw',
+
     'titles' => [
         'catalog' => 'Acervo',
         'not_found' => 'Peça não encontrada',
