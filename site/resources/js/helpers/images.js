@@ -24,3 +24,8 @@ export const photoAttrs = (photo, sizes) => {
     sizes,
   };
 };
+
+/** A miniatura ampliada, que já está no navegador, ocupa o lugar enquanto a foto não chega. */
+export const photoPlaceholder = (photo) => ({
+  background: `url("${fileUrl(photo.uuid, { size: 'thumb', format: 'webp' })}") 50% 42% / cover no-repeat`,
+});

@@ -1,45 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import Gallery from '@theme/Components/Gallery';
 import Icon from '@theme/Components/Icon';
 import { Installments, Price } from '@theme/Components/Price';
 import ProductCard from '@theme/Components/ProductCard';
 import WhatsappLink from '@/Components/Site/WhatsappLink';
-import { catalogUrl, productAlt, productName } from '@/helpers/catalog';
-import { photoAttrs } from '@/helpers/images';
+import { catalogUrl, productName } from '@/helpers/catalog';
 import Layout from '@theme/Layout';
 import { catalog, messages, product as texts } from '@theme/theme';
-
-function Gallery({ product, sold, sizes }) {
-  const photos = product.media || [];
-  const [current, setCurrent] = useState(0);
-  if (!photos.length) return null;
-
-  return (
-    <div className={`galeria ${sold ? 'galeria--vendido' : ''}`}>
-      <div className="galeria__principal">
-        <img {...photoAttrs(photos[current], sizes)} alt={productAlt(product)} fetchpriority="high" />
-        {sold && <span className="tag tag--vendido">Vendido</span>}
-      </div>
-      {photos.length > 1 && (
-        <ul className="miniaturas">
-          {photos.map((photo, index) => (
-            <li key={photo.uuid}>
-              <button
-                type="button"
-                className="mini"
-                aria-current={index === current}
-                aria-label={`Ver foto ${index + 1} de ${photos.length}`}
-                onClick={() => setCurrent(index)}
-              >
-                <img {...photoAttrs(photo, '62px')} alt="" loading="lazy" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function guarantees(site, payment, sold) {
   if (sold) return texts.promisesWhenSold;
