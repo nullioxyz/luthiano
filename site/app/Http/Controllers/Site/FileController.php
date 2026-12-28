@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
-/** Entrega as fotos (/media/{uuid}?size=sm|md|lg&format=jpg|webp) e os vídeos (/media/{uuid}). */
+/** Entrega as fotos (/media/{uuid}?size=thumb|xs|sm|md|lg&format=jpg|webp) e os vídeos (/media/{uuid}). */
 class FileController extends Controller
 {
     /** Cada resposta de vídeo leva no máximo este trecho; o navegador pede o seguinte sozinho. */
@@ -25,7 +26,7 @@ class FileController extends Controller
             return $this->video($media, $request);
         }
 
-        $conversion = $this->conversion($media, $request);
+        [$conversion, $exact] = $this->conversion($media, $request);
 
         $response = new StreamedResponse(headers: [
             'Content-Type' => match (true) {
@@ -36,7 +37,8 @@ class FileController extends Controller
         ]);
         $response->setEtag(md5("{$media->uuid}|{$conversion}|{$media->updated_at?->timestamp}"));
         $response->setLastModified($media->updated_at);
-        $response->setPublic()->setMaxAge(31536000)->setImmutable();
+        // Enquanto o tamanho pedido não fica pronto na fila, ninguém guarda o substituto por muito tempo.
+        $response->setPublic()->setMaxAge($exact ? 31536000 : 60)->setImmutable($exact);
 
         if ($response->isNotModified($request)) {
             return $response;
@@ -73,14 +75,23 @@ class FileController extends Controller
         return response()->file($disk->path($path), ['Content-Type' => 'video/mp4', 'Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
-    /** O tamanho pedido, ou o mais próximo já processado. Vazio é o arquivo original. */
-    private function conversion(Media $media, Request $request): string
+    /**
+     * O tamanho pedido ou, se ainda não foi processado, o próximo maior. Vazio é o arquivo original.
+     *
+     * @return array{string, bool} a conversão e se ela é exatamente a pedida
+     */
+    private function conversion(Media $media, Request $request): array
     {
+        $sizes = array_keys(Product::PHOTO_SIZES);
         $size = $request->string('size', 'lg')->value();
+        $position = array_search($size, $sizes, true);
+        $candidates = $position === false ? [$size] : array_slice($sizes, $position);
         $webp = $request->query('format') === 'webp';
 
-        return collect($webp ? ["{$size}-webp", $size] : [$size, "{$size}-webp"])
-            ->first(fn (string $name) => $media->hasGeneratedConversion($name), '');
+        $names = collect($candidates)->flatMap(fn (string $name) => $webp ? ["{$name}-webp", $name] : [$name, "{$name}-webp"]);
+        $found = $names->first(fn (string $name) => $media->hasGeneratedConversion($name), '');
+
+        return [$found, $found === $names->first()];
     }
 
     /** @return resource */

@@ -39,7 +39,10 @@ Route::get(config('site.pages.videos.path').'/lote/{ids}', [PageController::clas
     ->name('site.videos.batch');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
 Route::get('/robots.txt', RobotsController::class)->name('robots.txt');
-Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
+Route::get('/media/{uuid}', [FileController::class, 'index'])
+    ->withoutMiddleware('web') // sem cookie de sessão, o Nginx pode guardar a foto
+    ->whereUuid('uuid')
+    ->name('file.index');
 
 Route::post('/analytics/collect', [AnalyticsController::class, 'collect'])
     ->middleware(['signed:relative', 'throttle:120,1'])
@@ -85,7 +88,7 @@ Route::prefix('gestao')->group(function () {
             Route::post('/store', [InstitucionalController::class, 'store'])->name('institucional.store');
             Route::get('/edit/{institucional}', [InstitucionalController::class, 'edit'])->name('institucional.edit');
             Route::post('/save/{institucional}', [InstitucionalController::class, 'update'])->name('institucional.update');
-            Route::delete('/delete/{institucional}', [InstitucionalController::class, 'destroy'])->name('institucional.delete');
+            Route::delete('/delete/{institucional}', [InstitucionalController::class, 'destroy'])->middleware('can:super-admin')->name('institucional.delete');
             Route::delete('/delete-file/{fileId}/{institucional}', [InstitucionalController::class, 'destroyFile'])->name('institucional.removeFile');
         });
 
@@ -124,7 +127,6 @@ Route::prefix('gestao')->group(function () {
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 
     require __DIR__.'/auth.php';

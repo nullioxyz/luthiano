@@ -70,7 +70,7 @@ class UserController extends Controller
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($user->is($request->user())) {
-            return redirect()->route('user.index')->with('warning', 'Você não pode excluir a própria conta por aqui.');
+            return redirect()->route('user.index')->with('warning', 'Você não pode excluir a própria conta.');
         }
 
         $user->delete();

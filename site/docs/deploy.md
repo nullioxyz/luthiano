@@ -58,9 +58,11 @@ No `.env` do servidor, confira:
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` preenchida e `APP_URL=https://luthianoluthieria.com.br`, sem barra no fim
 - `DB_DATABASE`, `DB_USERNAME` (não pode ser `root`) e `DB_PASSWORD`, só com letras e números, 16 ou mais (`openssl rand -hex 24`). O MySQL cria o banco com esses dados na primeira vez; trocar depois no `.env` não troca no banco
 - `QUEUE_CONNECTION=database`
-- `DO_SPACE_*`, `MEDIA_DISK=spaces` e `MEDIA_PREFIX`, a pasta deste site no bucket. Sem `MEDIA_PREFIX`, o deploy para antes de publicar
+- `DO_SPACE_*`, `MEDIA_DISK=spaces` (não `s3` nem `public`) e `MEDIA_PREFIX`, a pasta deste site no bucket. Sem `MEDIA_PREFIX`, o deploy para antes de publicar
 - `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD`, com pelo menos 12 caracteres, para criar as contas no primeiro deploy
 - `APP_PORT`, só se a porta 8080 já estiver em uso no servidor
+
+O deploy confere esses itens antes de mexer no site e lista de uma vez tudo o que falta.
 
 `DB_HOST`, `DB_PORT`, `LOG_CHANNEL` e `TRUSTED_PROXIES` são definidos pelo `compose.yml`; o que estiver no `.env` não conta.
 
@@ -100,6 +102,14 @@ Depois de mudar o `.env`, recrie os containers do site:
 ```bash
 docker compose up -d --force-recreate web queue scheduler
 ```
+
+Depois de publicar uma versão que muda os tamanhos das fotos (`HasPhotos::PHOTO_SIZES`), gere os que faltam:
+
+```bash
+docker compose exec -u www-data web php artisan media-library:regenerate --only-missing --force
+```
+
+A fila faz o trabalho; enquanto isso, o site usa o próximo tamanho maior.
 
 ## Voltar a uma versão anterior
 

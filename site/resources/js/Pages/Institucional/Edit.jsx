@@ -12,7 +12,7 @@ export default function Edit({ auth, institucional, sections }) {
       <div className="mx-auto max-w-7xl px-3 pb-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap justify-end gap-3">
           <SaveButton />
-          <DeleteButton deleteUrl={route('institucional.delete', institucional.slug)} />
+          {auth.user.role === 'super_admin' && <DeleteButton deleteUrl={route('institucional.delete', institucional.slug)} />}
           <BackButton url={route('institucional.index')} text="Voltar para a lista" />
         </div>
         <Form institucional={institucional} sections={sections} />

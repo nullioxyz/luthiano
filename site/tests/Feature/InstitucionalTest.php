@@ -46,4 +46,19 @@ class InstitucionalTest extends TestCase
             ->post(route('institucional.store'), ['section' => 'tattoo', 'title' => 'X', 'active' => true, 'order' => 0])
             ->assertSessionHasErrors('section');
     }
+
+    public function test_only_the_super_admin_deletes_content(): void
+    {
+        $content = Institucional::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->delete(route('institucional.delete', $content))
+            ->assertForbidden();
+        $this->assertModelExists($content);
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->delete(route('institucional.delete', $content))
+            ->assertRedirect(route('institucional.index'));
+        $this->assertSoftDeleted($content);
+    }
 }

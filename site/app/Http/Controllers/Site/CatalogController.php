@@ -62,6 +62,7 @@ class CatalogController extends Controller
             ...$shared,
             'product' => $product,
             'payment' => $product->paymentTerms($shared['site']),
+            'photo_sizes' => config('site.product_photo_sizes'),
             'related' => $this->catalog->related($product),
             'meta_title' => trim("{$product->brand} {$product->title}"),
             'meta_description' => Str::limit($product->description ?: $product->subtitle, 160) ?: null,

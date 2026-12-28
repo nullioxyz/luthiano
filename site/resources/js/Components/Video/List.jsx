@@ -19,7 +19,7 @@ export default function List({ items }) {
           <Link href={route('video.edit', video.slug)} className="flex min-w-0 flex-1 items-center gap-4">
             <span className="flex h-20 w-[45px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-slate-100">
               {video.cover
-                ? <img src={fileUrl(video.cover.uuid, { size: 'sm', format: 'webp' })} alt="" loading="lazy" className="h-full w-full object-cover" />
+                ? <img src={fileUrl(video.cover.uuid, { size: 'xs', format: 'webp' })} alt="" loading="lazy" className="h-full w-full object-cover" />
                 : <VideoCameraIcon className="h-5 w-5 text-slate-400" />}
             </span>
             <span className="min-w-0">
