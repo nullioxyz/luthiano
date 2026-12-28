@@ -62,6 +62,8 @@ No `.env` do servidor, confira:
 - `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD`, com pelo menos 12 caracteres, para criar as contas no primeiro deploy
 - `APP_PORT`, só se a porta 8080 já estiver em uso no servidor
 
+O deploy confere esses itens antes de mexer no site e lista de uma vez tudo o que falta.
+
 `DB_HOST`, `DB_PORT`, `LOG_CHANNEL` e `TRUSTED_PROXIES` são definidos pelo `compose.yml`; o que estiver no `.env` não conta.
 
 Caddy, com o arquivo `docker/production/Caddyfile`:

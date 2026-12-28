@@ -47,22 +47,51 @@ env_value() {
   sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\"'\r"
 }
 
-[ "$(env_value APP_ENV)" = production ] || fail "APP_ENV precisa ser production no .env do servidor."
-[ "$(env_value APP_DEBUG)" = false ] || fail "APP_DEBUG precisa ser false no .env do servidor."
-[ -n "$(env_value APP_KEY)" ] || fail "Falta APP_KEY no .env do servidor."
+# Confere o .env inteiro e mostra todos os problemas juntos, sem os valores.
+problems=()
+problem() {
+  problems+=("$1")
+}
+
+[ "$(env_value APP_ENV)" = production ] || problem "APP_ENV precisa ser production."
+[ "$(env_value APP_DEBUG)" = false ] || problem "APP_DEBUG precisa ser false."
+[ -n "$(env_value APP_KEY)" ] || problem "Falta APP_KEY."
 APP_URL="$(env_value APP_URL)"
-[[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+$ ]] || fail "APP_URL precisa ser o endereço do site, sem barra no fim."
+[[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+$ ]] || problem "APP_URL precisa ser o endereço do site, com https:// e sem barra no fim."
 APP_HOST="${APP_URL#*://}"
 APP_PORT="$(env_value APP_PORT)"
 APP_PORT="${APP_PORT:-8080}"
 
+[ -n "$(env_value DB_DATABASE)" ] || problem "Falta DB_DATABASE."
+case "$(env_value DB_USERNAME)" in
+  '' | root) problem "DB_USERNAME precisa estar preenchido e não pode ser root." ;;
+esac
 # O MySQL só lê a senha ao criar o banco, e o Compose trata alguns símbolos de outro jeito.
-[[ "$(env_value DB_PASSWORD)" =~ ^[A-Za-z0-9]{16,}$ ]] || fail "DB_PASSWORD precisa ter 16 ou mais letras e números, sem símbolos."
+[[ "$(env_value DB_PASSWORD)" =~ ^[A-Za-z0-9]{16,}$ ]] || problem "DB_PASSWORD precisa ter 16 ou mais letras e números, sem símbolos."
+
+[ "$(env_value QUEUE_CONNECTION)" = database ] || problem "QUEUE_CONNECTION precisa ser database."
 
 # O bucket é dividido com outros sites: sem a pasta própria, os arquivos se misturariam.
 case "$(env_value MEDIA_DISK)" in
-  '' | spaces | s3) [ -n "$(env_value MEDIA_PREFIX)" ] || fail "Falta MEDIA_PREFIX, a pasta deste site no Spaces, no .env do servidor." ;;
+  '' | spaces)
+    for name in MEDIA_PREFIX DO_SPACE_KEY DO_SPACE_SECRET DO_SPACE_REGION DO_SPACE_BUCKET DO_SPACE_ENDPOINT DO_SPACE_URL; do
+      [ -n "$(env_value "$name")" ] || problem "Falta $name."
+    done
+    ;;
+  s3) [ -n "$(env_value MEDIA_PREFIX)" ] || problem "Falta MEDIA_PREFIX." ;;
 esac
+
+# As contas só são criadas uma vez; depois as senhas iniciais podem sair do .env.
+if [ "$SEED" = true ] && [ -z "$(image_id current)" ]; then
+  for name in SUPER_ADMIN_PASSWORD ADMIN_PASSWORD; do
+    [[ "$(env_value "$name")" =~ ^.{12,}$ ]] || problem "$name precisa ter 12 ou mais caracteres para criar a conta."
+  done
+fi
+
+if [ "${#problems[@]}" -gt 0 ]; then
+  printf '  - %s\n' "${problems[@]}" >&2
+  fail "Corrija o que está acima em $TARGET_DIR/.env e rode o deploy de novo."
+fi
 
 # Sem ler a entrada padrão, para não engolir o resto do script.
 compose() {
