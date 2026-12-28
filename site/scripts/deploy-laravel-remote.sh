@@ -73,13 +73,12 @@ esac
 
 # O bucket é dividido com outros sites: sem a pasta própria, os arquivos se misturariam.
 case "$(env_value MEDIA_DISK)" in
-  '' | spaces)
-    for name in MEDIA_PREFIX DO_SPACE_KEY DO_SPACE_SECRET DO_SPACE_REGION DO_SPACE_BUCKET DO_SPACE_ENDPOINT DO_SPACE_URL; do
-      [ -n "$(env_value "$name")" ] || problem "Falta $name."
-    done
-    ;;
-  s3) [ -n "$(env_value MEDIA_PREFIX)" ] || problem "Falta MEDIA_PREFIX." ;;
+  '' | spaces) ;;
+  *) problem "MEDIA_DISK precisa ser spaces; nos outros discos, as fotos não abrem no site." ;;
 esac
+for name in MEDIA_PREFIX DO_SPACE_KEY DO_SPACE_SECRET DO_SPACE_REGION DO_SPACE_BUCKET DO_SPACE_ENDPOINT DO_SPACE_URL; do
+  [ -n "$(env_value "$name")" ] || problem "Falta $name."
+done
 
 # As contas só são criadas uma vez; depois as senhas iniciais podem sair do .env.
 if [ "$SEED" = true ] && [ -z "$(image_id current)" ]; then

@@ -58,7 +58,7 @@ No `.env` do servidor, confira:
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` preenchida e `APP_URL=https://luthianoluthieria.com.br`, sem barra no fim
 - `DB_DATABASE`, `DB_USERNAME` (não pode ser `root`) e `DB_PASSWORD`, só com letras e números, 16 ou mais (`openssl rand -hex 24`). O MySQL cria o banco com esses dados na primeira vez; trocar depois no `.env` não troca no banco
 - `QUEUE_CONNECTION=database`
-- `DO_SPACE_*`, `MEDIA_DISK=spaces` e `MEDIA_PREFIX`, a pasta deste site no bucket. Sem `MEDIA_PREFIX`, o deploy para antes de publicar
+- `DO_SPACE_*`, `MEDIA_DISK=spaces` (não `s3` nem `public`) e `MEDIA_PREFIX`, a pasta deste site no bucket. Sem `MEDIA_PREFIX`, o deploy para antes de publicar
 - `SUPER_ADMIN_PASSWORD` e `ADMIN_PASSWORD`, com pelo menos 12 caracteres, para criar as contas no primeiro deploy
 - `APP_PORT`, só se a porta 8080 já estiver em uso no servidor
 
