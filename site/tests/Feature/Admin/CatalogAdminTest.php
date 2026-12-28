@@ -182,6 +182,25 @@ class CatalogAdminTest extends TestCase
         $this->get(route('file.index', $photo->uuid), ['If-None-Match' => $etag])->assertStatus(304);
     }
 
+    public function test_a_size_not_ready_yet_uses_the_next_one_and_is_not_kept_by_browsers(): void
+    {
+        config(['media-library.disk_name' => 'public', 'media-library.queue_connection_name' => 'sync']);
+        Storage::fake('public');
+        $photo = Product::factory()->create()
+            ->addMedia(UploadedFile::fake()->image('a.jpg', 900, 1200))
+            ->toMediaCollection(Product::MEDIA_COLLECTION);
+        $url = route('file.index', ['uuid' => $photo->uuid, 'size' => 'thumb', 'format' => 'webp']);
+
+        $ready = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp')->assertHeaderMissing('Set-Cookie');
+        $this->assertSame(200, getimagesizefromstring($ready->streamedContent())[0]);
+        $this->assertStringContainsString('immutable', $ready->headers->get('Cache-Control'));
+
+        $photo->forceFill(['generated_conversions' => ['sm-webp' => true]])->save();
+        $waiting = $this->get($url)->assertOk();
+        $this->assertSame(768, getimagesizefromstring($waiting->streamedContent())[0]);
+        $this->assertSame('max-age=60, public', $waiting->headers->get('Cache-Control'));
+    }
+
     public function test_photo_that_disappeared_fails_instead_of_being_ignored(): void
     {
         Storage::fake('public');

@@ -27,7 +27,7 @@ const TableRow = forwardRef(function TableRow({ item, position, dragProps, dragH
           <span className="flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-slate-100">
             {cover ? (
               <img
-                src={fileUrl(cover.uuid, { size: 'sm', format: 'webp' })}
+                src={fileUrl(cover.uuid, { size: 'xs', format: 'webp' })}
                 alt=""
                 loading="lazy"
                 draggable={false}

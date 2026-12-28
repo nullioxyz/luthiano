@@ -103,6 +103,14 @@ Depois de mudar o `.env`, recrie os containers do site:
 docker compose up -d --force-recreate web queue scheduler
 ```
 
+Depois de publicar uma versão que muda os tamanhos das fotos (`HasPhotos::PHOTO_SIZES`), gere os que faltam:
+
+```bash
+docker compose exec -u www-data web php artisan media-library:regenerate --only-missing --force
+```
+
+A fila faz o trabalho; enquanto isso, o site usa o próximo tamanho maior.
+
 ## Voltar a uma versão anterior
 
 As três últimas imagens ficam no servidor, com o código do commit como etiqueta:

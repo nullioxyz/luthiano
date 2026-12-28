@@ -7,7 +7,8 @@ COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /u
 RUN apk add --no-cache nginx supervisor su-exec \
     && install-php-extensions bcmath exif gd intl opcache pcntl pdo_mysql zip \
     # O Nginx roda como www-data e guarda aqui os envios grandes antes de passar ao PHP.
-    && chown -R www-data:www-data /var/lib/nginx \
+    && mkdir -p /var/cache/nginx \
+    && chown -R www-data:www-data /var/lib/nginx /var/cache/nginx \
     && printf '[www]\naccess.log = /dev/null\n' > /usr/local/etc/php-fpm.d/zz-site.conf
 
 COPY docker/production/php.ini $PHP_INI_DIR/conf.d/99-site.ini

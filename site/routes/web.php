@@ -39,7 +39,10 @@ Route::get(config('site.pages.videos.path').'/lote/{ids}', [PageController::clas
     ->name('site.videos.batch');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
 Route::get('/robots.txt', RobotsController::class)->name('robots.txt');
-Route::get('/media/{uuid}', [FileController::class, 'index'])->whereUuid('uuid')->name('file.index');
+Route::get('/media/{uuid}', [FileController::class, 'index'])
+    ->withoutMiddleware('web') // sem cookie de sessão, o Nginx pode guardar a foto
+    ->whereUuid('uuid')
+    ->name('file.index');
 
 Route::post('/analytics/collect', [AnalyticsController::class, 'collect'])
     ->middleware(['signed:relative', 'throttle:120,1'])
