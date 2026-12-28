@@ -86,7 +86,7 @@ As tabelas são `category`, `product`, `institucional`, `site_setting`, `media`,
   - São servidas por `/media/{uuid}`; não dependem de `storage:link`.
   - Vídeo não passa pela fila nem é convertido no servidor (o droplet previsto tem 1 GB). O navegador de quem envia reduz para 720p em H.264 (`helpers/compressVideo.js`, com a mediabunny, baixada só nessa hora) e tira a capa (`helpers/video.js`); se ele não conseguir, o arquivo segue como está. `FileController` redireciona para o Spaces; no disco local, entrega em trechos.
   - Model com foto precisa ordenar a relação `media()` por `order_column`: a primeira é a capa.
-- **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também cuida das contas (`/gestao/users`) e vê a fila de envios e os eventos do Facebook (`can:super-admin`). `role` e `must_change_password` não são preenchíveis em massa.
+- **Papéis** (`users.role`, enum `UserRole`): `admin` é o dono da oficina; `super_admin` também cuida das contas (`/gestao/users`), exclui conteúdos do site (o `admin` só edita ou desativa) e vê a fila de envios e os eventos do Facebook (`can:super-admin`). Ninguém exclui a própria conta pelo perfil. `role` e `must_change_password` não são preenchíveis em massa.
 - **Senhas**: não há recuperação por e-mail. O super admin cria uma senha provisória (`User::setTemporaryPassword()`), mostrada uma vez; no próximo acesso, `EnsurePasswordIsDefinitive` obriga a escolher outra. Trocar a senha derruba as sessões abertas (`auth.session`).
 - **Datas**: fuso `America/Campo_Grande`. Data que vem do navegador chega em UTC e precisa ser convertida antes de salvar.
 
